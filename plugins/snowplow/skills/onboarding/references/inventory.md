@@ -27,7 +27,7 @@ Target app, the thing the tracking goes into. Look at the directory: the languag
 Existing analytics. While scanning the target app, also look for another analytics tool it already sends events to: Segment, RudderStack, Google Analytics 4 or Google Tag Manager, Amplitude, Adobe, or PostHog. Phase 1 of the `existing-analytics` skill lists the packages, calls and script hosts to search for. When one is found, stop and ask the user before Stage 2, naming the tool and the file it was found in:
 
 - Continue the onboarding: design and add native Snowplow tracking next to the tool, which keeps working. This is the path that ends with a first query over the collected data.
-- Switch to the `existing-analytics` skill: send a copy of the events the tool already tracks to Snowplow through an adapter, without retagging, so Snowplow Signals can calculate attributes on them. It needs Signals on the organization.
+- Switch to the `existing-analytics` skill: send a copy of the events the tool already tracks to Snowplow through an adapter, without retagging. They go through the pipeline like native events, so they load into the warehouse or lake, and Signals can use them too.
 
 Record the tool and the answer in the progress file, so a resumed run does not ask again. If the user switches, mark Stage 1 `done` and Stages 1b to 7 `skipped` with the note `handed over to existing-analytics`, then follow that skill. The user can come back to the onboarding later, since both ways of tracking can run side by side. When no such tool is found, say nothing and continue.
 
