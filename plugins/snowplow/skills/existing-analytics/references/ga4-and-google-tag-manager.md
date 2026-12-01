@@ -160,7 +160,7 @@ Check that:
 - every event carries an `external_identity` entity with the GA client ID in `anonymous_id`
 - no event failed, and no email address appears in any event
 
-Once the events look right, point the settings variable at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill if the user wants Signals.
+Once the events look right, point the settings variable at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill to build attribute groups and interventions.
 
 ## Other approaches
 

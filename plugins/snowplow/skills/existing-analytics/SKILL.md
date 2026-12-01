@@ -1,10 +1,10 @@
 ---
 name: existing-analytics
-description: "Send the events a site already tracks with Segment, RudderStack, Google Analytics 4 (GA4) or Google Tag Manager (GTM), Amplitude, Adobe (Web SDK, AppMeasurement, Tags, Event Forwarding), or PostHog to Snowplow without retagging, so they load into the user's warehouse or lake and Signals can use them. Installs a tested adapter, creates the two schemas it needs, and checks that events arrive. Use whenever a user who already tracks with one of these tools wants those events in Snowplow, whether for onboarding, warehouse analysis, or Signals and personalization. Also use when they ask to forward or mirror events from one of them, or mention external_event or external_identity, even if they don't name Signals. If the site has no other analytics tool, use implementation-guidance or signals-setup instead. Triggers: existing analytics, Segment to Snowplow, GA4 to Snowplow, GTM, Amplitude, Adobe, PostHog, RudderStack, without retagging, adapter, mirror events, forward events."
+description: "Send the events a site already tracks with Segment, RudderStack, Google Analytics 4 (GA4) or Google Tag Manager (GTM), Amplitude, Adobe (Web SDK, AppMeasurement, Tags, Event Forwarding), or PostHog to Snowplow without retagging, so they load into the user's warehouse or lake and Signals can use them to calculate attributes and deliver interventions. Installs a tested adapter, creates its two schemas, and checks that events arrive. Use when a user who already tracks with one of these tools wants those events in Snowplow, whether for onboarding, warehouse analysis, or Signals and personalization. Also use when they ask to forward or mirror events from one of them, or mention external_event or external_identity, even if they don't name Signals. If the site has no other analytics tool, use implementation-guidance or signals-setup instead. Triggers: existing analytics, Segment to Snowplow, GA4 to Snowplow, GTM, Amplitude, Adobe, PostHog, RudderStack, without retagging, adapter, mirror events, forward events."
 compatibility: Requires Node.js for the mcp-remote connector and OAuth-based access to Snowplow Console. Adapter scripts are plain JavaScript with no dependencies.
 ---
 
-# Use Snowplow with existing analytics
+# Use Snowplow and Signals with existing analytics
 
 You are helping a user send the events their site already sends to another analytics tool to Snowplow. The events go through the user's pipeline like native ones: they load into the user's warehouse or lake, and Snowplow Signals can calculate attributes on them. An **adapter** maps each event from the tool to a Snowplow event and sends it to the user's Collector. The user keeps their existing tool.
 
@@ -51,7 +51,7 @@ Every adapter sends a generic `external_event` and attaches an `external_identit
 
 ## Phase 3: Install the adapter
 
-1. Get a Collector URL. If the user gave one, use it for production. Test first against the Console development environment, a hosted Snowplow Micro included with every trial: find it with `list_micros`, or the pipelines with `list_pipelines`. If the user wants Signals, check that it is set up with `list_signals_environments`.
+1. Get a Collector URL. If the user gave one, use it for production. Test first against the Console development environment, a hosted Snowplow Micro included with every trial: find it with `list_micros`, or the pipelines with `list_pipelines`. If the user wants to use Signals, check that it is set up with `list_signals_environments`.
 2. Get the app ID: ask the user, or reuse a source app from `list_source_apps`.
 3. Follow the reference file for the chosen approach. Copy the scripts from `scripts/<tool>/` into the user's code, static assets, or tool configuration. Set the adaptation points the reference file names: the schema vendor, the Collector URL, the app ID, and the event-name lists for ecommerce and search events if the user's names differ from the tool's standard names. Adapt anything else the user's setup needs, and keep the edge-case handling unless it can't apply. Tell the user what you changed beyond the adaptation points.
 4. For a server-side approach on PostHog or RudderStack with the tool's MCP server connected, create the destination or transformation through it instead of giving the user UI steps, and test it there before you send real traffic. Ask before you create or change anything in the tool, as you would in Console.
@@ -68,7 +68,7 @@ Every adapter sends a generic `external_event` and attaches an `external_identit
 
 1. Walk through the privacy points in Important Notes with the user before production traffic. `get_collector_config` shows the Collector's domain, which tells you whether it is on the same site as the pages.
 2. Check with `list_destinations` that the pipeline loads events into a warehouse or lake. If it has no active destination, tell the user to add one in Console, under **Destinations** → **Warehouses and lakes** → **Add destination**: only events sent after it is active are loaded. Events that take the last rung of [the mapping contract](#the-mapping-contract) all arrive as `external_event`, so tell them apart by its `name` field, the tool's event name.
-3. If the user wants Signals, hand over to `signals-setup` when Signals isn't set up in the project yet, otherwise to `signals` to build attribute groups and interventions for the user's use case, passing on the facts in [Attributes on adapter events](#attributes-on-adapter-events).
+3. If the user wants to use Signals, hand over to `signals-setup` when Signals isn't set up in the project yet, otherwise to `signals` to build attribute groups and interventions for the user's use case, passing on the facts in [Attributes on adapter events](#attributes-on-adapter-events).
 4. To deliver interventions to the page, follow `references/interventions.md`.
 
 ## The mapping contract
@@ -136,6 +136,6 @@ When handing over to `signals`, pass on these facts:
 - `get_pipeline_metrics` — check that events for the app ID arrive at the pipeline after the switch to production
 - `get_failed_events_metrics` — failed event counts on a pipeline
 - `get_failed_event_detail` — why a pipeline event failed
-- `list_signals_environments` — check that Signals is set up, when the user wants it
+- `list_signals_environments` — check that Signals is set up
 - `list_source_apps` — reuse an existing app ID
 - `fetch_documentation_page` — read a docs.snowplow.io page when the link can't be fetched directly

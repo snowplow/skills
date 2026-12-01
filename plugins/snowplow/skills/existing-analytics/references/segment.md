@@ -112,7 +112,7 @@ For a page view, a product view, an order and an `identify` call, you should see
 - On the client-side approach, `page_ping` events and one `domain_sessionid` across the visit.
 - No failed events. The Collector accepts events before they are validated, so a failed event shows here, not in Segment.
 
-Once the events look right, point the tracker or the function at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill if the user wants Signals.
+Once the events look right, point the tracker or the function at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill to build attribute groups and interventions.
 
 ## Other approaches
 

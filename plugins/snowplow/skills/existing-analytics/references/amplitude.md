@@ -121,7 +121,7 @@ In the dashboard, check that:
 - Every other event arrives as `external_event`, with `name` set to the Amplitude event type.
 - Every event carries an `external_identity` entity with `tool` set to `amplitude` and `anonymous_id` set to the Amplitude `device_id`.
 
-Once the events look right, point the tracker at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill if the user wants Signals.
+Once the events look right, point the tracker at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill to build attribute groups and interventions.
 
 ## Other approaches
 

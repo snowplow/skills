@@ -126,7 +126,7 @@ You should see:
 - With the client-side approach, `page_ping` events.
 - No failed events.
 
-Once the events look right, point the tracker or the destination at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill if the user wants Signals.
+Once the events look right, point the tracker or the destination at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill to build attribute groups and interventions.
 
 ## Other approaches
 
