@@ -20,7 +20,7 @@ You can run the plugin and the webhook together. Send only server and app events
 
 - Amplitude Browser SDK 2 (`@amplitude/analytics-browser`).
 - The Admin or Manager role on your Amplitude project, or someone who has it. Only those roles can see the API key and add destinations.
-- A Snowplow Collector URL and Signals enabled on your pipeline.
+- A Snowplow Collector URL, and Signals enabled on your pipeline if you want attributes or interventions.
 - Your Amplitude tracking plan, so you can match your event names to the ecommerce and search lists described in [How Amplitude events map to Snowplow](#how-amplitude-events-map-to-snowplow).
 
 ## Set up the client-side approach
@@ -121,7 +121,7 @@ In the dashboard, check that:
 - Every other event arrives as `external_event`, with `name` set to the Amplitude event type.
 - Every event carries an `external_identity` entity with `tool` set to `amplitude` and `anonymous_id` set to the Amplitude `device_id`.
 
-Once the events look right, point the tracker at your pipeline's Collector, then hand over to the `signals` skill to build attribute groups and interventions (see SKILL.md).
+Once the events look right, point the tracker at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill if the user wants Signals.
 
 ## Other approaches
 

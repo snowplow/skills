@@ -19,7 +19,7 @@ You can run client-side and server-side together. Connect the server-side destin
 
 You need:
 
-- A Snowplow Collector URL for a pipeline with Signals enabled.
+- A Snowplow Collector URL, and Signals enabled on the pipeline if you want attributes or interventions.
 - The RudderStack JavaScript SDK v3 (`@rudderstack/analytics-js`) 3.23.0 or later on your site, loaded with a snippet that lists `addCustomIntegration` among its methods. If yours doesn't, copy a current snippet from your source's **Setup** tab.
 - RudderStack ecommerce events that use the ecommerce spec names (`Product Viewed`, `Order Completed` and so on) with a price and a currency. Other events become generic `external_event` events. See [How RudderStack events map to Snowplow](#how-rudderstack-events-map-to-snowplow).
 
@@ -122,7 +122,7 @@ For a page view, a product view, an order and an `identify` call, you should see
 - On the client-side approach, `page_ping` events and one `domain_sessionid` across the visit.
 - No failed events. The Collector accepts events before they are validated, so a failed event shows here, not in RudderStack.
 
-Once the events look right, point the tracker or the destination at your pipeline's Collector, then hand over to the `signals` skill to build attribute groups and interventions (see SKILL.md).
+Once the events look right, point the tracker or the destination at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill if the user wants Signals.
 
 ## Other approaches
 

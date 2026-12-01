@@ -19,7 +19,7 @@ You can run the hook and the destination together. Filter the destination so it 
 
 - posthog-js 1.187.0 or later on your site, which added `before_send`.
 - Your PostHog project token. In PostHog, go to **Settings** > **Project** > **General** and copy **Project token**.
-- A Snowplow Collector URL and Signals enabled on your pipeline.
+- A Snowplow Collector URL, and Signals enabled on your pipeline if you want attributes or interventions.
 - Ecommerce events that use PostHog's ecommerce spec names (`Product Viewed`, `Order Completed`, `Products Searched` and so on) with a price and a currency. Other names become `external_event`. See [How PostHog events map to Snowplow](#how-posthog-events-map-to-snowplow).
 
 ## Set up the client-side approach
@@ -126,7 +126,7 @@ You should see:
 - With the client-side approach, `page_ping` events.
 - No failed events.
 
-Once the events look right, point the tracker or the destination at your pipeline's Collector, then hand over to the `signals` skill to build attribute groups and interventions (see SKILL.md).
+Once the events look right, point the tracker or the destination at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill if the user wants Signals.
 
 ## Other approaches
 
