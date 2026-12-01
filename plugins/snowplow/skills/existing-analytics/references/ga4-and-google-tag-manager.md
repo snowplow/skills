@@ -20,7 +20,7 @@ You can combine them, for example GTM tag templates for live attributes plus the
 You need:
 
 - GA4 on your site, through a web GTM container or gtag.js
-- a Snowplow Collector URL for a pipeline with Signals enabled
+- a Snowplow Collector URL, and Signals enabled on the pipeline if you want attributes or interventions
 
 The `external_event` and `external_identity` schemas aren't on Iglu Central. Create them in your Snowplow registry under your own vendor, from the JSON in `references/schemas/` with `com.example` replaced, and use that vendor wherever this page shows `VENDOR` or `<your-vendor>`. Every other schema on this page is on Iglu Central. See [external_event](schemas/external_event.json) and [external_identity](schemas/external_identity.json).
 
@@ -160,7 +160,7 @@ Check that:
 - every event carries an `external_identity` entity with the GA client ID in `anonymous_id`
 - no event failed, and no email address appears in any event
 
-Once the events look right, point the settings variable at your pipeline's Collector, then hand over to the `signals` skill to build attribute groups and interventions (see SKILL.md).
+Once the events look right, point the settings variable at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill to build attribute groups and interventions.
 
 ## Other approaches
 

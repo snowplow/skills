@@ -18,7 +18,7 @@ You can run client-side and server-side together. Connect the Destination Functi
 
 You need:
 
-- A Snowplow Collector URL for a pipeline with Signals enabled.
+- A Snowplow Collector URL, and Signals enabled on the pipeline if you want attributes or interventions.
 - Segment's analytics.js 2.0 (analytics-next) on your site.
 - Segment ecommerce events that use Segment's v2 spec names (`Product Viewed`, `Order Completed` and so on) with a price and a currency. Other events become generic `external_event` events. See [How Segment events map to Snowplow](#how-segment-events-map-to-snowplow).
 
@@ -112,7 +112,7 @@ For a page view, a product view, an order and an `identify` call, you should see
 - On the client-side approach, `page_ping` events and one `domain_sessionid` across the visit.
 - No failed events. The Collector accepts events before they are validated, so a failed event shows here, not in Segment.
 
-Once the events look right, point the tracker or the function at your pipeline's Collector, then hand over to the `signals` skill to build attribute groups and interventions (see SKILL.md).
+Once the events look right, point the tracker or the function at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill to build attribute groups and interventions.
 
 ## Other approaches
 

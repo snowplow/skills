@@ -22,7 +22,7 @@ If your site runs both the Web SDK and AppMeasurement, pick one hook. Using both
 
 You need:
 
-- A Snowplow pipeline with Signals enabled, and its Collector URL.
+- A Snowplow pipeline and its Collector URL. For attributes or interventions, Signals enabled on that pipeline.
 - Access to change your Adobe setup: the Tags property, or the page code that configures the Web SDK.
 - A list of the XDM fields that hold the user ID, plan, account ID and search term. The adapter reads only the fields you name.
 
@@ -104,7 +104,7 @@ Check that:
 - every event carries `external_identity`, with the ECID in `anonymous_id`
 - Adobe still receives every event, in the Adobe Experience Platform Debugger
 
-Once the events look right, point the shared script at your pipeline's Collector, then hand over to the `signals` skill to build attribute groups and interventions (see SKILL.md).
+Once the events look right, point the shared script at your pipeline's Collector, then continue with SKILL.md: Phase 4 checks the production events, and Phase 5 hands over to the `signals` skill to build attribute groups and interventions.
 
 ## Other approaches
 

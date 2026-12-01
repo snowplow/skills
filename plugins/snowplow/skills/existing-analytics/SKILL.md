@@ -1,12 +1,12 @@
 ---
 name: existing-analytics
-description: "Send the events a site already tracks with Segment, RudderStack, Google Analytics 4 (GA4) or Google Tag Manager (GTM), Amplitude, Adobe (Web SDK, AppMeasurement, Tags, Event Forwarding), or PostHog to Snowplow, so Signals can calculate attributes and deliver interventions on them without retagging. Installs a tested adapter, creates the two schemas it needs, and checks that events arrive. Use when a user wants Signals, personalization, or real-time attributes but already tracks with one of these tools, asks to forward or mirror events from one of them to Snowplow, or mentions external_event or external_identity, even if they don't name Signals. If the site has no other analytics tool, use signals-setup or implementation-guidance instead. Hand over to signals to build attribute groups once events arrive. Triggers: existing analytics, Segment to Snowplow, GA4 to Snowplow, GTM, Amplitude, Adobe, PostHog, RudderStack, without retagging, adapter, mirror events, forward events."
+description: "Send the events a site already tracks with Segment, RudderStack, Google Analytics 4 (GA4) or Google Tag Manager (GTM), Amplitude, Adobe (Web SDK, AppMeasurement, Tags, Event Forwarding), or PostHog to Snowplow without retagging, so they load into the user's warehouse or lake and Signals can use them to calculate attributes and deliver interventions. Installs a tested adapter, creates its two schemas, and checks that events arrive. Use when a user who already tracks with one of these tools wants those events in Snowplow, whether for onboarding, warehouse analysis, or Signals and personalization. Also use when they ask to forward or mirror events from one of them, or mention external_event or external_identity, even if they don't name Signals. If the site has no other analytics tool, use implementation-guidance or signals-setup instead. Triggers: existing analytics, Segment to Snowplow, GA4 to Snowplow, GTM, Amplitude, Adobe, PostHog, RudderStack, without retagging, adapter, mirror events, forward events."
 compatibility: Requires Node.js for the mcp-remote connector and OAuth-based access to Snowplow Console. Adapter scripts are plain JavaScript with no dependencies.
 ---
 
-# Use Signals with existing analytics
+# Use Snowplow and Signals with existing analytics
 
-You are helping a user send the events their site already sends to another analytics tool to Snowplow, so Snowplow Signals can calculate attributes on them. An **adapter** maps each event from the tool to a Snowplow event and sends it to the user's Collector. The user keeps their existing tool.
+You are helping a user send the events their site already sends to another analytics tool to Snowplow. The events go through the user's pipeline like native ones: they load into the user's warehouse or lake, and Snowplow Signals can calculate attributes on them. An **adapter** maps each event from the tool to a Snowplow event and sends it to the user's Collector. The user keeps their existing tool.
 
 Each tool has a tested setup in `references/<tool>.md` and reference mapping scripts in `scripts/<tool>/`. Start from them rather than writing a mapping from scratch: they already handle edge cases such as missing currencies, ID length limits, retries, and deduplication. Adapt them to the user's setup where it needs it, such as their event names, TypeScript, a bundler, or a framework's routing, as long as the output still follows [the mapping contract](#the-mapping-contract) and [Identifiers and keys](#identifiers-and-keys). The Signals guidance in Phase 5 depends on that output.
 
@@ -51,7 +51,7 @@ Every adapter sends a generic `external_event` and attaches an `external_identit
 
 ## Phase 3: Install the adapter
 
-1. Get a Collector URL. If the user gave one, use it for production. Test first against the Console development environment, a hosted Snowplow Micro included with every trial: find it with `list_micros`, or the pipelines with `list_pipelines`. Check that Signals is set up with `list_signals_environments`.
+1. Get a Collector URL. If the user gave one, use it for production. Test first against the Console development environment, a hosted Snowplow Micro included with every trial: find it with `list_micros`, or the pipelines with `list_pipelines`. If the user wants to use Signals, check that it is set up with `list_signals_environments`.
 2. Get the app ID: ask the user, or reuse a source app from `list_source_apps`.
 3. Follow the reference file for the chosen approach. Copy the scripts from `scripts/<tool>/` into the user's code, static assets, or tool configuration. Set the adaptation points the reference file names: the schema vendor, the Collector URL, the app ID, and the event-name lists for ecommerce and search events if the user's names differ from the tool's standard names. Adapt anything else the user's setup needs, and keep the edge-case handling unless it can't apply. Tell the user what you changed beyond the adaptation points.
 4. For a server-side approach on PostHog or RudderStack with the tool's MCP server connected, create the destination or transformation through it instead of giving the user UI steps, and test it there before you send real traffic. Ask before you create or change anything in the tool, as you would in Console.
@@ -64,11 +64,12 @@ Every adapter sends a generic `external_event` and attaches an `external_identit
 4. Fix failures before you switch to the production Collector. A failure on every event usually means the two schemas aren't deployed to that environment, or the vendor in the script doesn't match the vendor the schemas were created under.
 5. After the switch, send the same events again. Check with `get_pipeline_metrics` that the pipeline receives events for the app ID, and with `get_failed_events_metrics` that none failed.
 
-## Phase 5: Privacy, then attributes
+## Phase 5: Privacy, then use the events
 
 1. Walk through the privacy points in Important Notes with the user before production traffic. `get_collector_config` shows the Collector's domain, which tells you whether it is on the same site as the pages.
-2. If Signals isn't set up in the project yet, hand over to `signals-setup`. Otherwise hand over to `signals` to build attribute groups and interventions for the user's use case, passing on the facts in [Attributes on adapter events](#attributes-on-adapter-events).
-3. To deliver interventions to the page, follow `references/interventions.md`.
+2. Check with `list_destinations` that the pipeline loads events into a warehouse or lake. If it has no active destination, tell the user to add one in Console, under **Destinations** → **Warehouses and lakes** → **Add destination**: only events sent after it is active are loaded. Events that take the last rung of [the mapping contract](#the-mapping-contract) all arrive as `external_event`, so tell them apart by its `name` field, the tool's event name.
+3. If the user wants to use Signals, hand over to `signals-setup` when Signals isn't set up in the project yet, otherwise to `signals` to build attribute groups and interventions for the user's use case, passing on the facts in [Attributes on adapter events](#attributes-on-adapter-events).
+4. To deliver interventions to the page, follow `references/interventions.md`.
 
 ## The mapping contract
 
@@ -106,7 +107,7 @@ When handing over to `signals`, pass on these facts:
 ## Important Notes
 
 - **Send the user ID as the tool holds it.** Never hash, drop, or rewrite it. The scripts make two exceptions to fit field limits: IDs over 128 characters are hashed into `domain_userid` and `network_userid`, and user IDs over 255 characters are truncated in `user_id` and `external_identity.user_id`.
-- **Don't add properties that aren't schema fields.** Signals only reads declared fields. If the user needs a property `external_event` doesn't have, track that event natively instead: https://docs.snowplow.io/docs/signals/data-sources/existing-analytics/move-to-native-tracking.md. Stop the adapter from forwarding an event once it's tracked natively, or it's counted twice. On a server-side approach, attributes keyed on `domain_userid` start again from empty after the move, because the key changes from the tool's ID to the tracker's; that page lists the ways to bridge them.
+- **Don't add properties that aren't schema fields.** `external_event` and `external_identity` reject them, so the event fails validation. If the user needs a property `external_event` doesn't have, track that event natively instead: https://docs.snowplow.io/docs/signals/data-sources/existing-analytics/move-to-native-tracking.md. Stop the adapter from forwarding an event once it's tracked natively, or it's counted twice. On a server-side approach, attributes keyed on `domain_userid` start again from empty after the move, because the key changes from the tool's ID to the tracker's; that page lists the ways to bridge them.
 - **Schema versions can only be created, never edited.** If the user needs a field the schema lacks, that's native tracking, not a new `external_event` version: the scripts are written against 1-0-0.
 - **The adapter sees each event as the page sent it.** The tool's own processing, such as Adobe visits, eVar persistence, or bot filtering, doesn't reach Snowplow.
 - **Some approaches aren't validated in a full workspace yet.** They were tested outside the tool, or by review only: the Segment Destination Function, every RudderStack approach in a RudderStack Cloud workspace (the transformation ran on a self-hosted server, the HTTP Webhook mappings were only reviewed), the Amplitude Webhook template, Adobe Tags and Adobe event forwarding, and server-side GTM on a hosted tagging server. Tell the user when you install one of these, and don't skip Phase 4.
@@ -127,6 +128,7 @@ When handing over to `signals`, pass on these facts:
 - `promote_data_structure` — promote the schemas to production, after explicit approval
 - `search_iglu_central` — check Snowplow's and Google's schemas the adapters use
 - `list_pipelines` — find Collector endpoints
+- `list_destinations` — check that the pipeline loads events into a warehouse or lake
 - `get_collector_config` — the Collector's domain, to tell whether it is on the same site as the pages
 - `list_micros` — find the Console development environment for testing
 - `list_micro_events` — check which test events arrived and why any failed
