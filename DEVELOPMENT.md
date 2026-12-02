@@ -12,6 +12,7 @@ This page explains how the repository is laid out and how to test a change befor
 │   └── workflows/
 │       └── validate.yml          # checks that run on every pull request
 ├── .lycheeignore                 # sites the link check skips
+├── .node-version                 # Node.js version the checks run on
 ├── .plugin/
 │   └── marketplace.json          # open-plugin catalog
 ├── plugins/
@@ -90,7 +91,7 @@ Every pull request runs [`.github/workflows/validate.yml`](.github/workflows/val
 - A link in `README.md` or `DEVELOPMENT.md` is broken. To skip a site that blocks automated clients, add a pattern to [`.lycheeignore`](.lycheeignore).
 - [actionlint](https://github.com/rhysd/actionlint) finds a problem in a workflow file.
 
-To reproduce a failure locally, run these commands from the repository root. They need `jq`, Node.js, [uv](https://docs.astral.sh/uv/) and Docker, and they use your own Claude Code install rather than the version the workflow pins:
+To reproduce a failure locally, run these commands from the repository root. They need `jq`, Node.js (the version in [`.node-version`](.node-version)), [uv](https://docs.astral.sh/uv/) and Docker, and they use your own Claude Code install rather than the version the workflow pins:
 
 ```bash
 git ls-files -z '*.json' | xargs -0 -n1 jq -e -s 'length == 1' > /dev/null
@@ -103,3 +104,5 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 ```
 
 For the manifest check, copy the commands from the "Manifest copies match" step in the workflow.
+
+The workflow pins each action to a commit SHA, with its version in a comment, and the actionlint image to a digest after its version tag. When you update one, change the version and the SHA or digest together.
