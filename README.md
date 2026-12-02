@@ -112,3 +112,5 @@ To change the plugin, test it locally, or see how the repository is laid out, re
 ## License
 
 [Apache License 2.0](LICENSE)
+
+Break test: [old AI assistant page](https://docs.snowplow.io/docs/get-started/ai-assistant/)
