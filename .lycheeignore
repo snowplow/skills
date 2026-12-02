@@ -1,0 +1,2 @@
+# npm returns 403 to automated clients, so its pages can't be checked.
+^https://www\.npmjs\.com/

@@ -8,6 +8,10 @@ This page explains how the repository is laid out and how to test a change befor
 .
 ├── .claude-plugin/
 │   └── marketplace.json          # Claude Code native catalog
+├── .github/
+│   └── workflows/
+│       └── validate.yml          # checks that run on every pull request
+├── .lycheeignore                 # sites the link check skips
 ├── .plugin/
 │   └── marketplace.json          # open-plugin catalog
 ├── plugins/
@@ -72,3 +76,30 @@ In Claude Code, you can also add the local checkout as a marketplace. If you alr
 ```
 
 Claude Code loads a plugin from a local marketplace in place, so your edits take effect after `/reload-plugins`, without a version bump.
+
+## Checks on pull requests
+
+Every pull request runs [`.github/workflows/validate.yml`](.github/workflows/validate.yml). It fails if:
+
+- A JSON file doesn't parse.
+- The `.claude-plugin/` and `.plugin/` copies of `marketplace.json` aren't identical, or the two copies of `plugin.json` differ in anything other than `version`.
+- `.claude-plugin/plugin.json` or the plugin entry in `.claude-plugin/marketplace.json` has a `version`, or `.plugin/plugin.json` has none.
+- `server.json` breaks the MCP Registry schema, for example a `description` over 100 characters, or its `$schema` isn't the schema URL the workflow checks against.
+- `claude plugin validate` reports an error for the plugin or the marketplace. Warnings, such as the missing version, don't fail the check.
+- `npx plugins discover .` doesn't find the plugin.
+- A link in `README.md` or `DEVELOPMENT.md` is broken. To skip a site that blocks automated clients, add a pattern to [`.lycheeignore`](.lycheeignore).
+- [actionlint](https://github.com/rhysd/actionlint) finds a problem in a workflow file.
+
+To reproduce a failure locally, run these commands from the repository root. They need `jq`, Node.js, [uv](https://docs.astral.sh/uv/) and Docker, and they use your own Claude Code install rather than the version the workflow pins:
+
+```bash
+git ls-files -z '*.json' | xargs -0 -n1 jq -e -s 'length == 1' > /dev/null
+uvx check-jsonschema==0.40.0 --schemafile https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json server.json
+claude plugin validate plugins/snowplow
+claude plugin validate .
+npx --yes plugins@1.3.9 discover .
+docker run --rm -v "$PWD:/input" -w /input lycheeverse/lychee:0.24.2 --no-progress --max-retries 3 README.md DEVELOPMENT.md
+docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
+```
+
+For the manifest check, copy the commands from the "Manifest copies match" step in the workflow.
