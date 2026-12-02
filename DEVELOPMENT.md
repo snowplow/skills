@@ -103,6 +103,6 @@ docker run --rm -v "$PWD:/input" -w /input lycheeverse/lychee:0.24.2 --no-progre
 docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 ```
 
-For the manifest check, copy the commands from the "Manifest copies match" step in the workflow.
+For the manifest check, copy the commands from the "Manifest copies match" step in the workflow. The `check-jsonschema` command above doesn't check the `$schema` URL: for that, copy the commands from the "server.json matches the MCP Registry schema" step.
 
 The workflow pins each action to a commit SHA, with its version in a comment, and the actionlint image to a digest after its version tag. When you update one, change the version and the SHA or digest together.
