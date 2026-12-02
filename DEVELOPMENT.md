@@ -44,6 +44,14 @@ The manifests are kept in sync by hand. When you change plugin metadata, such as
 
 To add a skill, create `plugins/snowplow/skills/<skill-name>/SKILL.md` with `name` and `description` frontmatter, then add it to the skills table in the [README](README.md). The plugin descriptions in both `plugin.json` files and both `marketplace.json` files list the skill areas, so update all four if the new skill adds an area.
 
+## Update mcp-remote
+
+`plugins/snowplow/.mcp.json` pins [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) to an exact version, such as `mcp-remote@0.16.7`, so that users never run a release we haven't tested. The plugin can change a user's Snowplow account, so a broken or compromised release must not reach users automatically.
+
+- **When to bump**: within two working days of a security advisory for `mcp-remote` or one of its dependencies. Otherwise, bump only for a fix or feature we need, not because a new version is out.
+- **Which version**: the newest release that has been out for at least seven days and isn't deprecated. Read its [release notes](https://github.com/punkpeye/mcp-remote/releases), then check it with `npm view mcp-remote@<version> deprecated` and the advisory list, `gh api "/advisories?ecosystem=npm&affects=mcp-remote"`.
+- **What to change**: the pin in `plugins/snowplow/.mcp.json`, and, in a pull request to [`snowplow/documentation`](https://github.com/snowplow/documentation) released at the same time, every `mcp-remote` command on the [Snowplow MCP server](https://docs.snowplow.io/docs/ai/snowplow-mcp/) page (`docs/ai/snowplow-mcp/index.md`). Bump `version` in `plugins/snowplow/.plugin/plugin.json`, then test the connection as described in [Test locally](#test-locally).
+
 ## Test locally
 
 To install your local checkout without publishing it:
