@@ -61,6 +61,8 @@ jobs:
 
       # The schema URL is fixed here, not read from server.json, so a PR can't point
       # $schema at a looser schema. Update both together when the registry schema changes.
+      # The registry's current version is CurrentSchemaVersion in pkg/model/constants.go of
+      # modelcontextprotocol/registry. It is dated separately from the MCP specification.
       - name: server.json matches the MCP Registry schema
         if: ${{ !cancelled() }}
         env:
@@ -79,10 +81,9 @@ jobs:
       - name: Claude Code plugin and marketplace validate
         if: ${{ !cancelled() }}
         run: |
-          npm install --global @anthropic-ai/claude-code@2.1.334
           status=0
-          claude plugin validate plugins/snowplow || status=1
-          claude plugin validate . || status=1
+          npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate plugins/snowplow || status=1
+          npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate . || status=1
           exit "$status"
 
       - name: plugins CLI discovers the plugin

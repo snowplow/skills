@@ -91,13 +91,13 @@ Every pull request runs [`.github/workflows/validate.yml`](.github/workflows/val
 - A link in `README.md` or `DEVELOPMENT.md` is broken. To skip a site that blocks automated clients, add a pattern to [`.lycheeignore`](.lycheeignore).
 - [actionlint](https://github.com/rhysd/actionlint) finds a problem in a workflow file.
 
-To reproduce a failure locally, run these commands from the repository root. They need `jq`, Node.js (the version in [`.node-version`](.node-version)), [uv](https://docs.astral.sh/uv/) and Docker, and they use your own Claude Code install rather than the version the workflow pins:
+To reproduce a failure locally, run these commands from the repository root. They need `jq`, Node.js (the version in [`.node-version`](.node-version)), [uv](https://docs.astral.sh/uv/) and Docker:
 
 ```bash
 git ls-files -z '*.json' | xargs -0 -n1 jq -e -s 'length == 1' > /dev/null
 uvx check-jsonschema==0.40.0 --schemafile https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json server.json
-claude plugin validate plugins/snowplow
-claude plugin validate .
+npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate plugins/snowplow
+npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate .
 npx --yes plugins@1.3.9 discover .
 docker run --rm -v "$PWD:/input" -w /input lycheeverse/lychee:0.24.2 --no-progress --max-retries 3 README.md DEVELOPMENT.md
 docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
