@@ -22,14 +22,14 @@ Assumptions: the Snowplow MCP bundled with this plugin is connected and the user
 
 Offer the guided setup, start it only if the user says yes.
 
-1. Describe it in plain words: the agent adds tracking to an existing app or creates a demo one, checks that the events arrive, and ends with a first query over the collected data. The onboarding is mostly hands off, only the warehouse connection step requires manual work.
+1. Describe it in plain words: the agent adds tracking to an existing app or creates a demo one, checks that the events arrive, and ends with a first query over the collected data. The onboarding is mostly hands off. On a trial the events load into a free temporary Postgres database the agent creates, an existing customer connects their own warehouse.
 2. Ask whether to start. Proceed only after approval.
 
 ## Rules
 
-1. Decide, do not ask. After the start question, trial or existing customer, pipeline, Micro, target app, vendor, what to track and how to design it all come from the MCP and the repo. State each decision in one line as you go and list them in the final summary, so the user can redirect. Wait for the user only where the agent cannot act or the choice is theirs: the existing analytics question in Stage 1 when the app already sends events to another analytics tool, the browser login in Stage 4, the app actions in Stage 5 when the agent cannot drive the app, the warehouse connection in Stage 6, and the acceptance of the design before Promote for an existing customer. Show the design and wait only when the user explicitly asked to review before changes.
+1. Decide, do not ask. After the start question, trial or existing customer, pipeline, Micro, target app, vendor, what to track and how to design it all come from the MCP and the repo. State each decision in one line as you go and list them in the final summary, so the user can redirect. Wait for the user only where the agent cannot act or the choice is theirs: the existing analytics question in Stage 1 when the app already sends events to another analytics tool, the browser login in Stage 4, the app actions in Stage 5 when the agent cannot drive the app, the warehouse connection in Stage 6 when the user loads into their own warehouse, and the acceptance of the design before Promote for an existing customer. Show the design and wait only when the user explicitly asked to review before changes.
 2. Stop early when nothing downstream can work: the MCP is not authenticated, no pipeline is `ready`, or `list_micros` is empty. Say what to do and end.
-3. Credentials stay in a gitignored `.env` and never reach the model: do not ask for them, read them or print them.
+3. Credentials stay in a gitignored `.env` and never reach the model: do not ask for them, read them or print them. The only exception is the Neon database the agent creates in Stage 6.
 4. Every path in this skill is relative to the project root, which Stage 1 sets. After each stage, update `docs/snowplow-onboarding.md` (template at the end). On entry, look for it in `docs/`, then in `snowplow-demo/docs/`: the directory that holds it is the project root. Resume from the first stage that is not done; a `TODO` stage is not done.
 5. Tool names below are Snowplow MCP tools.
 
@@ -45,7 +45,7 @@ Trial and existing customer differ in one step, Promote in `references/console-s
 | 3 | Create in Console | Every schema, the source app, the plan and its specs created, ids recorded. Trial: Promote done | `references/console-setup.md` |
 | 4 | Instrument | Tracker initialised, Snowtype code generated and wired, app builds | `references/instrumentation.md` |
 | 5 | Verify | Every spec seen in Micro as a good event, no bad events for the app | `references/verify.md` |
-| 6 | Destination | `list_destinations` shows an active warehouse or lake, Promote done, tracker on the pipeline collector, one round of events sent | `references/destination.md` |
+| 6 | Destination | `list_destinations` shows an active destination, Promote done, tracker on the pipeline collector, one round of events sent | `references/destination.md` |
 | 7 | Query | Generated view in the warehouse, three questions answered, one insight stated | `references/query.md` |
 
 ## Stage 1: Inventory
@@ -74,7 +74,7 @@ Follow `references/verify.md`. The result of this step is every event specificat
 
 ## Stage 6: Destination
 
-Follow `references/destination.md`. The result of this step is an active warehouse or lake destination, Promote done for an existing customer once the user accepted the design, the tracker pointed at the pipeline collector and one round of events sent to it, or the run ended after Stage 5 because the user has no warehouse, with Stages 6 and 7 marked `TODO`.
+Follow `references/destination.md`. The result of this step is an active destination, the tracker pointed at the pipeline collector and one round of events sent to it.
 
 ## Stage 7: Query
 
@@ -82,7 +82,7 @@ Follow `references/query.md`. The result of this step is a view generated from t
 
 ## Final summary
 
-Show the value, not the inventory. In this order: the insight from the data, what is tracked and why, that every event was validated against the schemas and the event specifications so the data can be trusted, how little time the design and the setup took. Close with the `TODO` rows of the progress file, if any, as the user's next steps.
+Show the value, not the inventory. In this order: the insight from the data, what is tracked and why, that every event was validated against the schemas and the event specifications so the data can be trusted, how little time the design and the setup took. Close with the user's next steps: the `TODO` rows of the progress file, if any, and the ones `references/destination.md` lists for the free Postgres database.
 
 ## Progress file
 
@@ -95,21 +95,21 @@ Status is one of:
 - `skipped`: the stage does not apply, the note says why.
 - `TODO`: the stage waits on a step only the user can do, such as setting up the warehouse destination, or running the Stage 7 SQL when no warehouse MCP is connected. The note says what the user does next, so they can finish it later or resume the onboarding.
 
-Example, a run that ended after Stage 5 because the user has no warehouse yet:
+Example, a new trial customer with no app:
 
 ````markdown
 # Snowplow onboarding
 
 | Stage | Status | Notes |
 |---|---|---|
-| 1 Inventory | done | org <id>, pipeline <id>, collector <host>, micro <url>, vendor com.acme |
-| 1b Demo app | skipped | app found |
+| 1 Inventory | done | trial, org <id>, pipeline <id>, collector <host>, micro <url>, vendor com.acme |
+| 1b Demo app | done | demo shop, Vite and TypeScript, `npm run dev` |
 | 2 Design | done | entities product, order; events add_to_cart, checkout_completed |
 | 3 Create | done | source app <id>, plan <id>, specs <ids> |
-| 4 Instrument | done | tracker in src/analytics/snowplow.ts, Snowtype out ./src/snowplow |
+| 4 Instrument | done | tracker in src/tracking.ts, Snowtype out ./src/snowplow |
 | 5 Verify | done | every spec seen in Micro as a good event, no bad events |
-| 6 Destination | TODO | no warehouse yet: add one in Console, Destinations → Warehouses and lakes → Add destination, then resume the onboarding |
-| 7 Query | TODO | waits on Stage 6 |
+| 6 Destination | done | free Neon Postgres, project <id>, deleted on <date> unless claimed, destination <id> |
+| 7 Query | done | view acme_web_events, 40% of sessions reached checkout, next: track product views |
 
 ## Design
 
