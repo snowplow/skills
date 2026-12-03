@@ -27,7 +27,7 @@ Offer the guided setup, start it only if the user says yes.
 
 ## Rules
 
-1. Decide, do not ask. After the start question, trial or existing customer, pipeline, Micro, target app, vendor, what to track and how to design it all come from the MCP and the repo. State each decision in one line as you go and list them in the final summary, so the user can redirect. Wait for the user only where the agent cannot act or the choice is theirs: the existing analytics question in Stage 1 when the app already sends events to another analytics tool, the browser login in Stage 4, the app actions in Stage 5 when the agent cannot drive the app, the warehouse connection in Stage 6 when the user loads into their own warehouse, and the acceptance of the design before Promote for an existing customer. Show the design and wait only when the user explicitly asked to review before changes.
+1. Decide, do not ask. After the start question, trial or existing customer, pipeline, Micro, target app, vendor, what to track and how to design it all come from the MCP and the repo. State each decision in one line as you go and list them in the final summary, so the user can redirect. Wait for the user only where the agent cannot act or the choice is theirs: the existing analytics question in Stage 1 when the app already sends events to another analytics tool, the browser login in Stage 4, the app actions in Stage 5 when the agent cannot drive the app, the warehouse connection in Stage 6 when the user loads into their own warehouse, and the acceptance of the design before Promote for an existing customer. Show the design and wait only when the user explicitly asked to review before changes. When a tool needs a value that does not change the result, such as a name or an owner, make one up and move on.
 2. Stop early when nothing downstream can work: the MCP is not authenticated, no pipeline is `ready`, or `list_micros` is empty. Say what to do and end.
 3. Credentials stay in a gitignored `.env` and never reach the model: do not ask for them, read them or print them. The only exception is the Neon database the agent creates in Stage 6.
 4. Every path in this skill is relative to the project root, which Stage 1 sets. After each stage, update `docs/snowplow-onboarding.md` (template at the end). On entry, look for it in `docs/`, then in `snowplow-demo/docs/`: the directory that holds it is the project root. Resume from the first stage that is not done; a `TODO` stage is not done.
@@ -82,7 +82,15 @@ Follow `references/query.md`. The result of this step is a view generated from t
 
 ## Final summary
 
-Show the value, not the inventory. In this order: the insight from the data, what is tracked and why, that every event was validated against the schemas and the event specifications so the data can be trusted, how little time the design and the setup took. Close with the user's next steps: the `TODO` rows of the progress file, if any, and the ones `references/destination.md` lists for the free Postgres database.
+Tell a story the user can follow by trying it, not a report of what was done. Plain words, no ids or tool names. In this order:
+
+1. The app: its link or run command, what it does, and what to click, for example add a product and check out.
+2. What happens as they click: Snowplow collects each action as an event, checks it against the schemas, and rejects wrong data before it reaches the database.
+3. What the data looks like: a few rows from the view.
+4. The insight: the question, the answer, and the query behind it, so they can run it themselves.
+5. Why they can trust it: the data is typed and validated when it is sent, not cleaned up later.
+
+After the story, keep the rest short: the decisions the user may want to change, what went wrong, and the next steps. The next steps are the `TODO` rows of the progress file, if any, and the ones `references/destination.md` lists for the free Postgres database.
 
 ## Progress file
 
