@@ -1,0 +1,105 @@
+name: Validate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate manifests, skills and links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      # Runs check-jsonschema below with uvx, the same command DEVELOPMENT.md gives for local runs.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: 0.13.10
+          enable-cache: false
+
+      # -s 'length == 1' also rejects empty files and files with more than one JSON document.
+      - name: Every JSON file parses
+        run: git ls-files -z '*.json' | xargs -0 -n1 jq -e -s 'length == 1' > /dev/null
+
+      # The two marketplace.json copies must be identical. The open-plugin plugin.json
+      # has a version and the Claude Code one must not (see CLAUDE.md), so version is
+      # the only field allowed to differ between the plugin.json copies.
+      - name: Manifest copies match
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          diff -u .claude-plugin/marketplace.json .plugin/marketplace.json || status=1
+          diff -u \
+            <(jq -S 'del(.version)' plugins/snowplow/.plugin/plugin.json) \
+            <(jq -S . plugins/snowplow/.claude-plugin/plugin.json) || status=1
+          if jq -e 'has("version")' plugins/snowplow/.claude-plugin/plugin.json > /dev/null; then
+            echo "::error file=plugins/snowplow/.claude-plugin/plugin.json::Remove version: Claude Code installs track commits only while it is absent."
+            status=1
+          fi
+          if jq -e '.plugins[] | has("version")' .claude-plugin/marketplace.json | grep -q true; then
+            echo "::error file=.claude-plugin/marketplace.json::Remove version from the plugin entry: Claude Code installs track commits only while it is absent."
+            status=1
+          fi
+          if ! jq -e 'has("version")' plugins/snowplow/.plugin/plugin.json > /dev/null; then
+            echo "::error file=plugins/snowplow/.plugin/plugin.json::Missing version."
+            status=1
+          fi
+          exit "$status"
+
+      # The schema URL is fixed here, not read from server.json, so a PR can't point
+      # $schema at a looser schema. Update both together when the registry schema changes.
+      # The registry's current version is CurrentSchemaVersion in pkg/model/constants.go of
+      # modelcontextprotocol/registry. It is dated separately from the MCP specification.
+      - name: server.json matches the MCP Registry schema
+        if: ${{ !cancelled() }}
+        env:
+          SCHEMA_URL: https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
+        run: |
+          status=0
+          if [ "$(jq -r '."$schema"' server.json)" != "$SCHEMA_URL" ]; then
+            echo "::error file=server.json::\$schema must be $SCHEMA_URL, or update SCHEMA_URL in validate.yml."
+            status=1
+          fi
+          uvx check-jsonschema==0.40.0 --schemafile "$SCHEMA_URL" server.json || status=1
+          exit "$status"
+
+      # No --strict: the marketplace warns that the plugin has no version, which is deliberate.
+      # Claude Code is pinned so a new release can't change the rules under unrelated PRs.
+      - name: Claude Code plugin and marketplace validate
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate plugins/snowplow || status=1
+          npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate . || status=1
+          exit "$status"
+
+      - name: plugins CLI discovers the plugin
+        if: ${{ !cancelled() }}
+        run: |
+          npx --yes plugins@1.3.9 discover . | tee discover.log
+          grep -q 'Found 1 local plugin' discover.log
+
+      - name: Links in README.md and DEVELOPMENT.md resolve
+        if: ${{ !cancelled() }}
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          args: --no-progress --max-retries 3 README.md DEVELOPMENT.md
+          fail: true
+
+      - name: Workflow files pass actionlint
+        if: ${{ !cancelled() }}
+        run: docker run --rm --volume "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
