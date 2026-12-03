@@ -103,7 +103,7 @@ The `snowplow` MCP server connects to `https://console.snowplowanalytics.com/api
 
 ## Get help
 
-For questions about the plugin or your Snowplow account, contact [Snowplow Support](https://support.snowplow.io/). If you'd like to see how Snowplow fits your use case, you can also [Book a Demo](https://snowplow.io/get-started/book-a-demo-of-snowplow-bdp).
+For questions about the plugin or your Snowplow account, contact [Snowplow Support](https://support.snowplow.io/). If you'd like to see how Snowplow fits your use case, you can also [Book a Demo](https://snowplow.io/demo).
 
 ## Contributing
 
