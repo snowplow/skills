@@ -82,8 +82,8 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           status=0
-          npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate plugins/snowplow || status=1
-          npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate . || status=1
+          npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate plugins/snowplow || status=1
+          npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate . || status=1
           exit "$status"
 
       - name: plugins CLI discovers the plugin
