@@ -14,7 +14,7 @@ For a guided first session, see [Snowplow quickstart with your coding agent](htt
 
 You need:
 
-- **A Snowplow account.** [Sign up](https://snowplow.io/get-started/sign-up) for the Snowplow Free Trial, or for the [Signals Free Tier](https://signals.snowplow.io/start). Either one is ready within minutes, with no credit card and no infrastructure to run. If you already use Snowplow, log in with your existing Console account.
+- **A Snowplow account.** [Sign up](https://snowplow.io/trial) for the Snowplow free trial, or for the [Signals free tier](https://signals.snowplow.io/start). Either one is ready within minutes, with no credit card and no infrastructure to run. If you already use Snowplow, log in with your existing Console account.
 - **Node.js 18 or later**, which runs the installer and the MCP connector (`mcp-remote`) through `npx`. To install it, follow [Download Node.js](https://nodejs.org/en/download) on the official Node.js site.
 - **A coding agent**, such as Claude Code, Cursor, or Codex.
 
@@ -103,7 +103,7 @@ The `snowplow` MCP server connects to `https://console.snowplowanalytics.com/api
 
 ## Get help
 
-For questions about the plugin or your Snowplow account, contact [Snowplow Support](https://support.snowplow.io/). If you'd like to see how Snowplow fits your use case, you can also [Book a Demo](https://snowplow.io/get-started/book-a-demo-of-snowplow-bdp).
+For questions about the plugin or your Snowplow account, contact [Snowplow Support](https://support.snowplow.io/). If you'd like to see how Snowplow fits your use case, you can also [Book a Demo](https://snowplow.io/demo).
 
 ## Contributing
 
