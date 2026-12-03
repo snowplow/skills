@@ -21,7 +21,7 @@ Pick the first path that applies:
 Say in one line that the events load into a free Neon Postgres database, and that the user can ask for their own warehouse instead. Do not wait for an answer.
 
 1. Create the database as https://neon.com/auth.md describes, requesting Postgres only.
-2. Save the database URL as `DATABASE_URL` and the Neon identity assertion as `NEON_IDENTITY_ASSERTION` to `.env` and nowhere else. Record the Neon project id and its expiry date in the progress file.
+2. Save the database URL as `SNOWPLOW_DATABASE_URL` and the Neon identity assertion as `NEON_IDENTITY_ASSERTION` to `.env` and nowhere else. Record the Neon project id and its expiry date in the progress file.
 3. Create the `atomic` schema in the database, with `psql`, or when it is missing, with `curl` as in the example below.
 4. `create_postgres_destination` for the pipeline from Stage 1, then poll `list_destinations` until the destination is active.
 
@@ -29,9 +29,9 @@ SQL with `curl`, one statement per call, the result comes back as JSON:
 
 ```bash
 set -a; . ./.env; set +a
-host=$(echo "$DATABASE_URL" | sed -E 's|.*@([^/:]+).*|\1|')
+host=$(echo "$SNOWPLOW_DATABASE_URL" | sed -E 's|.*@([^/:]+).*|\1|')
 curl -s "https://$host/sql" \
-  -H "Neon-Connection-String: $DATABASE_URL" \
+  -H "Neon-Connection-String: $SNOWPLOW_DATABASE_URL" \
   -H "Content-Type: application/json" \
   -d '{"query": "CREATE SCHEMA IF NOT EXISTS atomic", "params": []}'
 ```
