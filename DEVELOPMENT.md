@@ -23,6 +23,7 @@ This page explains how the repository is laid out and how to test a change befor
 │       │   └── plugin.json       # open-plugin manifest
 │       ├── .mcp.json             # Snowplow MCP server (shared)
 │       └── skills/               # bundled SKILL.md files (shared)
+├── .npmrc                        # seven-day minimum release age for npm packages
 └── server.json                   # MCP Registry entry for the Snowplow MCP server
 ```
 
@@ -48,6 +49,15 @@ The manifests are kept in sync by hand. When you change plugin metadata, such as
 - Bump `version` in `plugins/snowplow/.plugin/plugin.json` when you release a change. Leave `version` out of `plugins/snowplow/.claude-plugin/plugin.json` and out of the plugin entry in `.claude-plugin/marketplace.json`: Claude Code updates an installed plugin only when its version string changes, and with no version in either file it tracks commits instead. Existing Claude Code installs then pick up each merge to `main` on their next marketplace update, without a bump. Installs that the `plugins` CLI makes for other agents, such as Codex or VS Code, are local copies, so whatever the version says, they update only when the user runs `npx plugins add` again.
 
 To add a skill, create `plugins/snowplow/skills/<skill-name>/SKILL.md` with `name` and `description` frontmatter, then add it to the skills table in the [README](README.md). The plugin descriptions in both `plugin.json` files and both `marketplace.json` files list the skill areas, so update all four if the new skill adds an area.
+
+## Update mcp-remote
+
+`plugins/snowplow/.mcp.json` pins [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) to an exact version, such as `mcp-remote@0.16.7`, so that users never run a release we haven't tested. The plugin can change a user's Snowplow account, so a broken or compromised release must not reach users automatically.
+
+- **When to bump**: within two working days of a security advisory for `mcp-remote` or one of its dependencies. Otherwise, bump only for a fix or feature we need, not because a new version is out.
+- **Which version**: for a routine update, the newest release that has been out for at least seven days and isn't deprecated. For a security advisory, don't wait the seven days: pin the earliest release that fixes the advisory, so the pin moves as little as possible, and read the code changes in that release, because it hasn't been out long enough for other users to catch problems. In both cases, read the [release notes](https://github.com/punkpeye/mcp-remote/releases) and check the advisory list, `gh api "/advisories?ecosystem=npm&affects=mcp-remote"`.
+- **Check the version**: from the repository root, with npm 11.10 or later, run `npm install --dry-run --ignore-scripts --no-save mcp-remote@<version>`. The repository's `.npmrc` sets `min-release-age=7`, so the command fails with `ETARGET` if the release, or any of its dependencies, is less than seven days old. For a security advisory, add `--min-release-age=0` to skip the wait. Then check that the release isn't deprecated with `npm view mcp-remote@<version> deprecated`, which prints nothing if it isn't. The setting only applies to npm commands run in this repository: users' agents start `mcp-remote` from their own projects, so the exact pin is what protects them.
+- **What to change**: the pin in `plugins/snowplow/.mcp.json`, and, in a pull request to [`snowplow/documentation`](https://github.com/snowplow/documentation) released at the same time, every `mcp-remote` command on the [Snowplow MCP server](https://docs.snowplow.io/docs/ai/snowplow-mcp/) page (`docs/ai/snowplow-mcp/index.md`). Bump `version` in `plugins/snowplow/.plugin/plugin.json`, then test the connection as described in [Test locally](#test-locally).
 
 ## Test locally
 
