@@ -106,8 +106,8 @@ To reproduce a failure locally, run these commands from the repository root. The
 ```bash
 git ls-files -z '*.json' | xargs -0 -n1 jq -e -s 'length == 1' > /dev/null
 uvx check-jsonschema==0.40.0 --schemafile https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json server.json
-npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate plugins/snowplow
-npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate .
+npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate plugins/snowplow
+npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate .
 npx --yes plugins@1.3.9 discover .
 docker run --rm -v "$PWD:/input" -w /input lycheeverse/lychee:0.24.2 --no-progress --max-retries 3 README.md DEVELOPMENT.md
 docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
