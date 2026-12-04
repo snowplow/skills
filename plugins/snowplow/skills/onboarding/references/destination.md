@@ -36,8 +36,6 @@ curl -s "https://$host/sql" \
   -d '{"query": "CREATE SCHEMA IF NOT EXISTS atomic", "params": []}'
 ```
 
-Neon suspends the database after five minutes without activity. The first events after that take a minute or two to load, later ones arrive within seconds. When events are missing, wait and check again before debugging. Tell the user only when it happens, as a limit of the free database, not of Snowplow.
-
 Next steps for the final summary: the database is temporary, Neon deletes it 72 hours after creation, on the recorded date, unless the user claims it with a Neon account. The agent can create the claim link when they ask, as the Neon page describes. Claiming changes the connection details of the database, so the destination needs the new ones to keep loading. A trial allows one warehouse or lake destination, so to connect their own warehouse the Postgres destination is deleted first.
 
 ## Own warehouse
@@ -56,6 +54,8 @@ When a warehouse MCP is connected, run the setup SQL from the destination page t
 ## Switch the tracker
 
 Once the destination is active, only events sent after that get loaded, so then switch the tracker's collector host to the pipeline collector from Stage 1 and trigger the actions once more, the same way as in Stage 5, so Stage 7 has data. An existing customer first gets a summary of what the Micro validated in Stage 5, and the switch waits until they accept the design and Promote from `references/console-setup.md` has run. `get_destination` gives database, schema and the events table for Stage 7.
+
+On a trial, some of the pipeline infrastructure is scaled down while no events come in, to save resources. The first events after a quiet period can take a minute or two to load, later ones arrive within seconds, and with a steady flow of events it does not happen. When events are missing, wait and check again before debugging. Do not mention the delay upfront, explain it to the user only if the events were actually late.
 
 ## Docs
 
