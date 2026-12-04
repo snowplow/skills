@@ -36,6 +36,8 @@ curl -s "https://$host/sql" \
   -d '{"query": "CREATE SCHEMA IF NOT EXISTS atomic", "params": []}'
 ```
 
+Neon suspends the database after five minutes without activity. The first events after that take a minute or two to load, later ones arrive within seconds. When events are missing, wait and check again before debugging. Tell the user only when it happens, as a limit of the free database, not of Snowplow.
+
 Next steps for the final summary: the database is temporary, Neon deletes it 72 hours after creation, on the recorded date, unless the user claims it with a Neon account. The agent can create the claim link when they ask, as the Neon page describes. Claiming changes the connection details of the database, so the destination needs the new ones to keep loading. A trial allows one warehouse or lake destination, so to connect their own warehouse the Postgres destination is deleted first.
 
 ## Own warehouse
