@@ -85,7 +85,7 @@ Follow `references/query.md`. The result of this step is a view generated from t
 Tell a story the user can follow by trying it, not a report of what was done. Plain words, no ids or tool names. In this order:
 
 1. The app: its link or run command, what it does, and what to click, for example add a product and check out.
-2. What happens as they click: Snowplow collects each action as an event, checks it against the schemas, and rejects wrong data before it reaches the database.
+2. What happens as they click: Snowplow collects each action as an event, checks it against the schemas, and rejects wrong data before it reaches the database. For a web app, recommend the [Snowplow Inspector](https://docs.snowplow.io/docs/testing/snowplow-inspector.md) browser extension, which shows each event as it is sent.
 3. What the data looks like: a few rows from the view.
 4. The insight: the question, the answer, and the query behind it, so they can run it themselves.
 5. Why they can trust it: the data is typed and validated when it is sent, not cleaned up later.
