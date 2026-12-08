@@ -66,7 +66,7 @@ To add a skill, create `plugins/snowplow/skills/<skill-name>/SKILL.md` with `nam
 
 Merging a change to `server.json` into `main` publishes it to the MCP Registry: [`.github/workflows/publish-registry.yml`](.github/workflows/publish-registry.yml) runs `mcp-publisher login` and `mcp-publisher publish`. It doesn't run `mcp-publisher validate` first, because the registry validates `server.json` during `publish` and stores nothing if the file is invalid. The pull request checks run `validate` before merge instead.
 
-Every publish needs a new `version` in `server.json`. The registry accepts each version only once, so the pull request checks fail if `server.json` changes and its `version` doesn't.
+Every publish needs a new `version` in `server.json`. The registry accepts each version only once, so the pull request checks fail if `server.json` changes and its `version` is already published, for example after a revert.
 
 The workflow logs in with HTTP domain verification for `snowplow.io`. The registry checks the signature against the public key served at `https://snowplow.io/.well-known/mcp-registry-auth`, which grants the `io.snowplow/*` namespace. The private key is the `MCP_REGISTRY_PRIVATE_KEY` repository secret, as the 64-character hex Ed25519 key: `mcp-publisher` rejects PEM.
 
@@ -133,7 +133,7 @@ Every pull request runs [`.github/workflows/validate.yml`](.github/workflows/val
 - `.claude-plugin/plugin.json` or the plugin entry in `.claude-plugin/marketplace.json` has a `version`, or `.plugin/plugin.json` has none.
 - `server.json` breaks the MCP Registry schema, for example a `description` over 100 characters, or its `$schema` isn't the schema URL the workflow checks against.
 - `mcp-publisher validate` rejects `server.json`. It calls the live registry, so it also fails while the registry is down.
-- `server.json` changed but its `version` didn't.
+- `server.json` changed but its `version` is already published to the registry. This check also calls the live registry.
 - `claude plugin validate` reports an error for the plugin or the marketplace. Warnings, such as the missing version, don't fail the check.
 - `npx plugins discover .` doesn't find the plugin.
 - A link in `README.md` or `DEVELOPMENT.md` is broken. To skip a site that blocks automated clients, add a pattern to [`.lycheeignore`](.lycheeignore).
