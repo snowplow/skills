@@ -9,7 +9,10 @@ This page explains how the repository is laid out and how to test a change befor
 ├── .claude-plugin/
 │   └── marketplace.json          # Claude Code native catalog
 ├── .github/
+│   ├── scripts/
+│   │   └── install-mcp-publisher.sh  # pinned, signature-checked mcp-publisher
 │   └── workflows/
+│       ├── publish-registry.yml  # publishes server.json to the MCP Registry
 │       └── validate.yml          # checks that run on every pull request
 ├── .lycheeignore                 # sites the link check skips
 ├── .node-version                 # Node.js version the checks run on
@@ -38,7 +41,7 @@ The `.mcp.json` file and the `skills/` directory are shared by both formats, so 
 
 ### MCP Registry entry
 
-`server.json` describes the remote Snowplow MCP server for the [MCP Registry](https://registry.modelcontextprotocol.io), following the [`server.json` schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json). The schema caps `title` and `description` at 100 characters each. Search keywords go under `_meta["io.modelcontextprotocol.registry/publisher-provided"]`, because the schema has no top-level keywords field. Each publish to the registry needs a new `version` in `server.json`.
+`server.json` describes the remote Snowplow MCP server for the [MCP Registry](https://registry.modelcontextprotocol.io), following the [`server.json` schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json). The schema caps `title` and `description` at 100 characters each. Search keywords go under `_meta["io.modelcontextprotocol.registry/publisher-provided"]`, because the schema has no top-level keywords field. Each publish to the registry needs a new `version` in `server.json`: see [Publish to the MCP Registry](#publish-to-the-mcp-registry).
 
 ## Make a change
 
@@ -58,6 +61,39 @@ To add a skill, create `plugins/snowplow/skills/<skill-name>/SKILL.md` with `nam
 - **Which version**: for a routine update, the newest release that has been out for at least seven days and isn't deprecated. For a security advisory, don't wait the seven days: pin the earliest release that fixes the advisory, so the pin moves as little as possible, and read the code changes in that release, because it hasn't been out long enough for other users to catch problems. In both cases, read the [release notes](https://github.com/punkpeye/mcp-remote/releases) and check the advisory list, `gh api "/advisories?ecosystem=npm&affects=mcp-remote"`.
 - **Check the version**: from the repository root, with npm 11.10 or later, run `npm install --dry-run --ignore-scripts --no-save mcp-remote@<version>`. The repository's `.npmrc` sets `min-release-age=7`, so the command fails with `ETARGET` if the release, or any of its dependencies, is less than seven days old. For a security advisory, add `--min-release-age=0` to skip the wait. Then check that the release isn't deprecated with `npm view mcp-remote@<version> deprecated`, which prints nothing if it isn't. The setting only applies to npm commands run in this repository: users' agents start `mcp-remote` from their own projects, so the exact pin is what protects them.
 - **What to change**: the pin in `plugins/snowplow/.mcp.json`, and, in a pull request to [`snowplow/documentation`](https://github.com/snowplow/documentation) released at the same time, every `mcp-remote` command on the [Snowplow MCP server](https://docs.snowplow.io/docs/ai/snowplow-mcp/) page (`docs/ai/snowplow-mcp/index.md`). Bump `version` in `plugins/snowplow/.plugin/plugin.json`, then test the connection as described in [Test locally](#test-locally).
+
+## Publish to the MCP Registry
+
+Merging a change to `server.json` into `main` publishes it to the MCP Registry: [`.github/workflows/publish-registry.yml`](.github/workflows/publish-registry.yml) runs `mcp-publisher login` and `mcp-publisher publish`. It doesn't run `mcp-publisher validate` first, because the registry validates `server.json` during `publish` and stores nothing if the file is invalid. The pull request checks run `validate` before merge instead.
+
+Every publish needs a new `version` in `server.json`. The registry accepts each version only once, so the pull request checks fail if `server.json` changes and its `version` doesn't.
+
+The workflow logs in with HTTP domain verification for `snowplow.io`. The registry checks the signature against the public key served at `https://snowplow.io/.well-known/mcp-registry-auth`, which grants the `io.snowplow/*` namespace. The private key is the `MCP_REGISTRY_PRIVATE_KEY` repository secret, as the 64-character hex Ed25519 key: `mcp-publisher` rejects PEM.
+
+### If the workflow fails
+
+Read the run's log first:
+
+- **`already exists`**: that `version` is already published. Bump it in a new pull request.
+- **A login error**: the secret isn't the hex private key, or the key served at `snowplow.io` has changed.
+- **A network or registry error**: run the workflow again from the Actions tab with **Run workflow** on `main`.
+
+To publish by hand, you need the private key, `curl` and [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) (`brew install cosign`). From the repository root, on an up-to-date `main`:
+
+```bash
+.github/scripts/install-mcp-publisher.sh /tmp/mcp-publisher
+read -rs MCP_PRIVATE_KEY && export MCP_PRIVATE_KEY   # paste the hex key; it isn't echoed or kept in history
+/tmp/mcp-publisher/mcp-publisher login http --domain snowplow.io
+/tmp/mcp-publisher/mcp-publisher publish
+/tmp/mcp-publisher/mcp-publisher logout
+unset MCP_PRIVATE_KEY
+```
+
+If you have the key as a PEM file, print its hex form with `openssl pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n'`.
+
+### Update mcp-publisher
+
+[`.github/scripts/install-mcp-publisher.sh`](.github/scripts/install-mcp-publisher.sh) pins [`mcp-publisher`](https://github.com/modelcontextprotocol/registry/releases) in `MCP_PUBLISHER_VERSION` and checks the release's Sigstore signature before it extracts the binary. The publish workflow and the pull request checks both use it. Follow the same rules as for [mcp-remote](#update-mcp-remote): bump within two working days of a security advisory, otherwise only for a fix or feature we need, and pick a release that has been out for at least seven days. To see when a release came out, run `gh api repos/modelcontextprotocol/registry/releases/tags/<version> --jq .published_at`. Change the version only in the script.
 
 ## Test locally
 
@@ -96,16 +132,19 @@ Every pull request runs [`.github/workflows/validate.yml`](.github/workflows/val
 - The `.claude-plugin/` and `.plugin/` copies of `marketplace.json` aren't identical, or the two copies of `plugin.json` differ in anything other than `version`.
 - `.claude-plugin/plugin.json` or the plugin entry in `.claude-plugin/marketplace.json` has a `version`, or `.plugin/plugin.json` has none.
 - `server.json` breaks the MCP Registry schema, for example a `description` over 100 characters, or its `$schema` isn't the schema URL the workflow checks against.
+- `mcp-publisher validate` rejects `server.json`. It calls the live registry, so it also fails while the registry is down.
+- `server.json` changed but its `version` didn't.
 - `claude plugin validate` reports an error for the plugin or the marketplace. Warnings, such as the missing version, don't fail the check.
 - `npx plugins discover .` doesn't find the plugin.
 - A link in `README.md` or `DEVELOPMENT.md` is broken. To skip a site that blocks automated clients, add a pattern to [`.lycheeignore`](.lycheeignore).
 - [actionlint](https://github.com/rhysd/actionlint) finds a problem in a workflow file.
 
-To reproduce a failure locally, run these commands from the repository root. They need `jq`, Node.js (the version in [`.node-version`](.node-version)), [uv](https://docs.astral.sh/uv/) and Docker:
+To reproduce a failure locally, run these commands from the repository root. They need `jq`, Node.js (the version in [`.node-version`](.node-version)), [uv](https://docs.astral.sh/uv/), cosign and Docker:
 
 ```bash
 git ls-files -z '*.json' | xargs -0 -n1 jq -e -s 'length == 1' > /dev/null
 uvx check-jsonschema==0.40.0 --schemafile https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json server.json
+.github/scripts/install-mcp-publisher.sh /tmp/mcp-publisher && /tmp/mcp-publisher/mcp-publisher validate server.json
 npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate plugins/snowplow
 npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate .
 npx --yes plugins@1.3.9 discover .

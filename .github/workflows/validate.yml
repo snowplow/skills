@@ -76,6 +76,35 @@ jobs:
           uvx check-jsonschema==0.40.0 --schemafile "$SCHEMA_URL" server.json || status=1
           exit "$status"
 
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: ${{ !cancelled() }}
+
+      # Adds the registry's own rules, such as name and namespace, that the JSON schema
+      # doesn't cover. Calls the live registry, so a registry outage fails it.
+      - name: server.json passes mcp-publisher validate
+        if: ${{ !cancelled() }}
+        run: |
+          .github/scripts/install-mcp-publisher.sh "$RUNNER_TEMP/bin"
+          "$RUNNER_TEMP/bin/mcp-publisher" validate server.json
+
+      # Merging a change to server.json publishes it, and the registry accepts each version
+      # only once. Any new version passes: the registry accepts a lower one but won't mark
+      # it latest.
+      - name: server.json version changes with the file
+        if: ${{ !cancelled() }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          if git diff --quiet FETCH_HEAD -- server.json; then
+            exit 0
+          fi
+          base_version="$(git show FETCH_HEAD:server.json | jq -r .version)"
+          if [ "$(jq -r .version server.json)" = "$base_version" ]; then
+            echo "::error file=server.json::server.json changed but version is still $base_version. Bump it: merging publishes to the MCP Registry, which accepts each version once."
+            exit 1
+          fi
+
       # No --strict: the marketplace warns that the plugin has no version, which is deliberate.
       # Claude Code is pinned so a new release can't change the rules under unrelated PRs.
       - name: Claude Code plugin and marketplace validate

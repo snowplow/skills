@@ -1,0 +1,50 @@
+name: Publish to MCP Registry
+
+# Publishes server.json to the MCP Registry when a change to it reaches main. The registry
+# accepts each version only once, so bump version with every change (the pull request
+# checks enforce this).
+on:
+  push:
+    branches: [main]
+    paths: [server.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time. A newer run replaces a waiting one, so after quick merges only the
+# newest version may be published. That's fine: clients use the latest version.
+concurrency:
+  group: publish-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish server.json
+    # A manual run can target any branch: only publish what is on main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Install mcp-publisher
+        run: |
+          .github/scripts/install-mcp-publisher.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # The key is the hex Ed25519 private key whose public half is served at
+      # https://snowplow.io/.well-known/mcp-registry-auth. mcp-publisher rejects PEM.
+      - name: Log in to the MCP Registry
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
+        run: mcp-publisher login http --domain snowplow.io
+
+      # No validate step: the registry validates during publish and stores nothing invalid.
+      # The pull request checks run validate before merge.
+      - name: Publish
+        run: mcp-publisher publish
