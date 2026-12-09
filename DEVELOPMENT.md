@@ -23,6 +23,9 @@ This page explains how the repository is laid out and how to test a change befor
 │       │   └── plugin.json       # open-plugin manifest
 │       ├── .mcp.json             # Snowplow MCP server (shared)
 │       └── skills/               # bundled SKILL.md files (shared)
+├── scripts/
+│   ├── check-skills.mjs          # skill checks that run on every pull request
+│   └── check-skills.test.mjs     # tests for the skill checks
 ├── .npmrc                        # seven-day minimum release age for npm packages
 └── server.json                   # MCP Registry entry for the Snowplow MCP server
 ```
@@ -48,7 +51,7 @@ The manifests are kept in sync by hand. When you change plugin metadata, such as
 - Update both `.claude-plugin/marketplace.json` and `.plugin/marketplace.json` if the change affects the catalog entry.
 - Bump `version` in `plugins/snowplow/.plugin/plugin.json` when you release a change. Leave `version` out of `plugins/snowplow/.claude-plugin/plugin.json` and out of the plugin entry in `.claude-plugin/marketplace.json`: Claude Code updates an installed plugin only when its version string changes, and with no version in either file it tracks commits instead. Existing Claude Code installs then pick up each merge to `main` on their next marketplace update, without a bump. Installs that the `plugins` CLI makes for other agents, such as Codex or VS Code, are local copies, so whatever the version says, they update only when the user runs `npx plugins add` again.
 
-To add a skill, create `plugins/snowplow/skills/<skill-name>/SKILL.md` with `name` and `description` frontmatter, then add it to the skills table in the [README](README.md). The plugin descriptions in both `plugin.json` files and both `marketplace.json` files list the skill areas, so update all four if the new skill adds an area.
+To add a skill, create `plugins/snowplow/skills/<skill-name>/SKILL.md` with `name` and `description` frontmatter, then add it to the skills table in the [README](README.md). Before you add one, read the descriptions of the existing skills: if one already covers the request, extend it, for example with a file under its `references/` folder, instead of adding a second skill that competes for the same requests. End the description with a `Triggers:` list, and don't reuse a trigger phrase that another skill has. When a request could match two skills, say in both descriptions which one to use ("Not for …: use … instead"). Run `node scripts/check-skills.mjs` to check the result. The plugin descriptions in both `plugin.json` files and both `marketplace.json` files list the skill areas, so update all four if the new skill adds an area.
 
 ## Update mcp-remote
 
@@ -97,6 +100,7 @@ Every pull request runs [`.github/workflows/validate.yml`](.github/workflows/val
 - `.claude-plugin/plugin.json` or the plugin entry in `.claude-plugin/marketplace.json` has a `version`, or `.plugin/plugin.json` has none.
 - `server.json` breaks the MCP Registry schema, for example a `description` over 100 characters, or its `$schema` isn't the schema URL the workflow checks against.
 - `claude plugin validate` reports an error for the plugin or the marketplace. Warnings, such as the missing version, don't fail the check.
+- A skill breaks a rule in [`scripts/check-skills.mjs`](scripts/check-skills.mjs): its `name` isn't its folder name, its description is missing, is over 1024 characters or doesn't end with a `Triggers:` list, two skills share a name or a trigger phrase, its `SKILL.md` is over 500 lines, it isn't in the README skills table, or one of its Markdown files points to a file under `references/`, `scripts/`, `templates/`, `examples/` or `troubleshooting/` that doesn't exist.
 - `npx plugins discover .` doesn't find the plugin.
 - A link in `README.md` or `DEVELOPMENT.md` is broken. To skip a site that blocks automated clients, add a pattern to [`.lycheeignore`](.lycheeignore).
 - [actionlint](https://github.com/rhysd/actionlint) finds a problem in a workflow file.
@@ -108,6 +112,8 @@ git ls-files -z '*.json' | xargs -0 -n1 jq -e -s 'length == 1' > /dev/null
 uvx check-jsonschema==0.40.0 --schemafile https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json server.json
 npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate plugins/snowplow
 npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate .
+node --test scripts/check-skills.test.mjs
+node scripts/check-skills.mjs
 npx --yes plugins@1.3.9 discover .
 docker run --rm -v "$PWD:/input" -w /input lycheeverse/lychee:0.24.2 --no-progress --max-retries 3 README.md DEVELOPMENT.md
 docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12

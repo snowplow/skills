@@ -1,6 +1,6 @@
 ---
 name: implementation-guidance
-description: "Help developers instrument Snowplow trackers in their applications, either by writing tracker code directly or by generating type-safe code with Snowtype, then test and release the tracking. Use when users ask how to send events, configure trackers, write tracking code for a web, mobile, or server-side app, or test new tracking with Snowplow Micro before sending it to production. Use this skill whenever a user wants to add analytics, instrument an app, or write tracker code, even if they don't name Snowplow explicitly. Not for designing schemas or event specifications: use tracking-design instead. Triggers: tracker code, instrument app, send events, JavaScript tracker, iOS tracker, Android tracker, Node.js tracker, Python tracker, server-side tracking, Snowtype, generate tracking code, test tracking with Micro, go live with tracking."
+description: "Help developers instrument Snowplow trackers in their applications, either by writing tracker code directly or by generating type-safe code with Snowtype, then test and release the tracking. Use when users ask how to send events, configure trackers, write tracking code for a web, mobile, or server-side app, or test new tracking with Snowplow Micro before sending it to production. Use this skill whenever a user wants to add analytics, instrument an app, or write tracker code, even if they don't name Snowplow explicitly. Not for designing schemas or event specifications: use tracking-design instead. Not for running Micro on the user's own machine with Docker: use local-micro instead. Triggers: tracker code, instrument app, send events, JavaScript tracker, iOS tracker, Android tracker, Node.js tracker, Python tracker, server-side tracking, Snowtype, generate tracking code, test tracking with Micro, go live with tracking."
 compatibility: Requires Node.js for the mcp-remote connector and OAuth-based access to Snowplow Console.
 ---
 
@@ -35,7 +35,12 @@ Snowplow tracking implementation follows this lifecycle. Walk the user through e
    - Running code generation and wiring the generated tracking functions into their application.
    - Keeping the generated code up to date (see **Keep the generated code up to date** below).
 
-4. Whichever way the code is produced, make sure it includes:
+4. If the app has no tracker yet, set it up from the tracker reference before adding events:
+   - Ask for the application ID (for example `my-app-web`, `my-app-ios`), and add the tracker at the app's entry point.
+   - Web and mobile: ask which out-of-the-box events to turn on (page or screen views, activity tracking, link and form tracking, app lifecycle), and whether to set a user ID at login.
+   - Server-side: read `references/server-side-trackers.md` before writing any code. It covers how to join server events to the browser session, when to flush, and the pitfalls of the Node.js, Python, and Java trackers.
+
+5. Whichever way the code is produced, make sure it includes:
    - Tracker initialisation pointing at their **Micro endpoint** for testing or **Mini endpoint** if they don't have a Micro instance (see Stage 2)
    - Self-describing event with the correct Iglu URI and schema version
    - All required entity contexts with correct Iglu URIs
@@ -53,7 +58,7 @@ Before testing with Micro, schemas must be in the **DEV** environment — Micro 
 
 With schemas in DEV, use a **Snowplow Micro** instance to validate events before connecting to a real pipeline.
 
-1. Call `list_micros` to show the user their available Micro instances and endpoints.
+1. Call `list_micros` to show the user their available Micro instances and endpoints. If there is none, or the user wants Micro on their own machine, load the local-micro skill.
 2. Instruct them to point their tracker initialisation at the Micro endpoint.
 3. Micro validates events against DEV schemas in real time — this catches field name typos, missing required fields, and schema version mismatches before they reach production.
 4. Call `list_micro_events` to confirm events arrived and to read why any failed, and `get_micro_event` to see one event in full. The user can watch events live at `<micro-endpoint>/micro/ui`.
