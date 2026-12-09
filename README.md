@@ -15,7 +15,7 @@ For a guided first session, see [Snowplow quickstart with your coding agent](htt
 You need:
 
 - **A Snowplow account.** [Sign up](https://snowplow.io/trial) for the Snowplow free trial, or for the [Signals free tier](https://signals.snowplow.io/start). Either one is ready within minutes, with no credit card and no infrastructure to run. If you already use Snowplow, log in with your existing Console account.
-- **Node.js 18 or later**, which runs the installer and the MCP connector (`mcp-remote`) through `npx`. To install it, follow [Download Node.js](https://nodejs.org/en/download) on the official Node.js site.
+- **Node.js 24.15 or later**, which runs the installer, the MCP connector (`mcp-remote`) and Snowtype through `npx`. To install it, follow [Download Node.js](https://nodejs.org/en/download) on the official Node.js site.
 - **A coding agent**, such as Claude Code, Cursor, or Codex.
 
 ## Install

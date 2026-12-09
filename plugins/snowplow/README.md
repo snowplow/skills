@@ -21,7 +21,7 @@ For other install options and a description of each skill, see the [repository R
 
 ## What the plugin runs
 
-The plugin runs one local process: [`mcp-remote`](https://www.npmjs.com/package/mcp-remote), pinned to an exact version in [`.mcp.json`](.mcp.json). Your agent starts it with `npx`, which downloads that version from the npm registry the first time. It needs Node.js 20.18.1 or later. `mcp-remote` talks to your agent over stdio and forwards each request to the Snowplow MCP server, where the Snowplow tools run.
+The plugin runs one local process: [`mcp-remote`](https://www.npmjs.com/package/mcp-remote), pinned to an exact version in [`.mcp.json`](.mcp.json). Your agent starts it with `npx`, which downloads that version from the npm registry the first time. The plugin needs Node.js 24.15 or later. `mcp-remote` talks to your agent over stdio and forwards each request to the Snowplow MCP server, where the Snowplow tools run.
 
 The skills in [`skills/`](skills/) are Markdown instructions for the agent, and don't run anything on their own.
 

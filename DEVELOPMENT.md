@@ -53,6 +53,10 @@ The manifests are kept in sync by hand. When you change plugin metadata, such as
 
 To add a skill, create `plugins/snowplow/skills/<skill-name>/SKILL.md` with `name` and `description` frontmatter, then add it to the skills table in the [README](README.md). The plugin descriptions in both `plugin.json` files and both `marketplace.json` files list the skill areas, so update all four if the new skill adds an area.
 
+### Node.js version
+
+The docs give one minimum Node.js version, currently 24.15: in `README.md`, `plugins/snowplow/README.md`, `plugins/snowplow/skills/onboarding/SKILL.md` and `plugins/snowplow/skills/onboarding/references/instrumentation.md`. It follows the major version in [`.node-version`](.node-version), which CI runs on, raised to the highest minimum that the tools the skills run declare. Snowtype currently declares `>=24.15.0`. When you change `.node-version` or bump `mcp-remote`, check the declared minimums with `npm view <package>@<version> engines`, for `mcp-remote`'s dependencies too, and update all four files if the minimum goes up.
+
 ## Update mcp-remote
 
 `plugins/snowplow/.mcp.json` pins [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) to an exact version, such as `mcp-remote@0.16.7`, so that users never run a release we haven't tested. The plugin can change a user's Snowplow account, so a broken or compromised release must not reach users automatically.
