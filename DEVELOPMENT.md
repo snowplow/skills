@@ -10,6 +10,7 @@ This page explains how the repository is laid out and how to test a change befor
 │   └── marketplace.json          # Claude Code native catalog
 ├── .github/
 │   ├── scripts/
+│   │   ├── check-server-version.sh   # fails if a changed server.json reuses a published version
 │   │   └── install-mcp-publisher.sh  # pinned, signature-checked mcp-publisher
 │   └── workflows/
 │       ├── publish-registry.yml  # publishes server.json to the MCP Registry
@@ -68,7 +69,7 @@ Merging a change to `server.json` into `main` publishes it to the MCP Registry: 
 
 Every publish needs a new `version` in `server.json`. The registry accepts each version only once, so the pull request checks fail if `server.json` changes and its `version` is already published, for example after a revert.
 
-The workflow logs in with HTTP domain verification for `snowplow.io`. The registry checks the signature against the public key served at `https://snowplow.io/.well-known/mcp-registry-auth`, which grants the `io.snowplow/*` namespace. The private key is the `MCP_REGISTRY_PRIVATE_KEY` repository secret, as the 64-character hex Ed25519 key: `mcp-publisher` rejects PEM.
+The workflow logs in with HTTP domain verification for `snowplow.io`. The registry checks the signature against the public key served at `https://snowplow.io/.well-known/mcp-registry-auth`, which grants the `io.snowplow/*` namespace. The private key is the `MCP_REGISTRY_PRIVATE_KEY` secret of the `mcp-registry` environment, as the 64-character hex Ed25519 key: `mcp-publisher` rejects PEM. The environment only allows `main`, so a workflow on another branch can't read the key.
 
 ### If the workflow fails
 
@@ -145,6 +146,7 @@ To reproduce a failure locally, run these commands from the repository root. The
 git ls-files -z '*.json' | xargs -0 -n1 jq -e -s 'length == 1' > /dev/null
 uvx check-jsonschema==0.40.0 --schemafile https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json server.json
 .github/scripts/install-mcp-publisher.sh /tmp/mcp-publisher && /tmp/mcp-publisher/mcp-publisher validate server.json
+git fetch origin main && .github/scripts/check-server-version.sh
 npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate plugins/snowplow
 npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate .
 npx --yes plugins@1.3.9 discover .

@@ -21,8 +21,11 @@ concurrency:
 jobs:
   publish:
     name: Publish server.json
-    # A manual run can target any branch: only publish what is on main.
+    # A manual run can target any branch: only publish what is on main. The key is a secret
+    # of the mcp-registry environment, which only allows main, so a workflow edited on
+    # another branch can't read it either.
     if: github.ref == 'refs/heads/main'
+    environment: mcp-registry
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
