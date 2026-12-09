@@ -22,6 +22,7 @@ This page explains how the repository is laid out and how to test a change befor
 │       ├── .plugin/
 │       │   └── plugin.json       # open-plugin manifest
 │       ├── .mcp.json             # Snowplow MCP server (shared)
+│       ├── README.md             # plugin README: what it runs and connects to
 │       └── skills/               # bundled SKILL.md files (shared)
 ├── .npmrc                        # seven-day minimum release age for npm packages
 └── server.json                   # MCP Registry entry for the Snowplow MCP server
@@ -35,6 +36,8 @@ Two manifest formats coexist, so the repository works both as a native Claude Co
 - **`.plugin/`**: the vendor-neutral open-plugin format. At install time, the `plugins` CLI translates it into the format each agent expects, such as `.claude-plugin/`, `.cursor-plugin/`, or `.codex-plugin/`.
 
 The `.mcp.json` file and the `skills/` directory are shared by both formats, so there is no duplication there.
+
+`plugins/snowplow/README.md` describes what the plugin runs and connects to. Plugin directories require a README in the plugin folder and check it in their security review, so keep it accurate: update it when you change the server URL, the OAuth callback port or the command in `.mcp.json`, or when a skill starts using another external service or storing another credential.
 
 ### MCP Registry entry
 
@@ -98,7 +101,7 @@ Every pull request runs [`.github/workflows/validate.yml`](.github/workflows/val
 - `server.json` breaks the MCP Registry schema, for example a `description` over 100 characters, or its `$schema` isn't the schema URL the workflow checks against.
 - `claude plugin validate` reports an error for the plugin or the marketplace. Warnings, such as the missing version, don't fail the check.
 - `npx plugins discover .` doesn't find the plugin.
-- A link in `README.md` or `DEVELOPMENT.md` is broken. To skip a site that blocks automated clients, add a pattern to [`.lycheeignore`](.lycheeignore).
+- A link in `README.md`, `DEVELOPMENT.md` or `plugins/snowplow/README.md` is broken. To skip a site that blocks automated clients, add a pattern to [`.lycheeignore`](.lycheeignore).
 - [actionlint](https://github.com/rhysd/actionlint) finds a problem in a workflow file.
 
 To reproduce a failure locally, run these commands from the repository root. They need `jq`, Node.js (the version in [`.node-version`](.node-version)), [uv](https://docs.astral.sh/uv/) and Docker:
@@ -109,7 +112,7 @@ uvx check-jsonschema==0.40.0 --schemafile https://static.modelcontextprotocol.io
 npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate plugins/snowplow
 npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate .
 npx --yes plugins@1.3.9 discover .
-docker run --rm -v "$PWD:/input" -w /input lycheeverse/lychee:0.24.2 --no-progress --max-retries 3 README.md DEVELOPMENT.md
+docker run --rm -v "$PWD:/input" -w /input lycheeverse/lychee:0.24.2 --no-progress --max-retries 3 README.md DEVELOPMENT.md plugins/snowplow/README.md
 docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 ```
 
