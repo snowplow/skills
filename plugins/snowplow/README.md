@@ -35,7 +35,7 @@ The first time your agent connects to the server, `mcp-remote` opens your browse
 
 Your agent asks for your approval before each of these actions, as with any command, unless you've allowed it to act without asking.
 
-- **Snowplow CLI and Snowtype**: `@snowplow/snowplow-cli` and `@snowplow/snowtype`, run with `npx` at their latest versions. They call the Snowplow Console API.
+- **Snowplow CLI and Snowtype**: `@snowplow/snowplow-cli` runs with `npx` at its latest version. `@snowplow/snowtype` also runs with `npx` at its latest version, except that the `implementation-guidance` skill uses the version installed in your project when there is one, and upgrades it if it's older than 0.21.0. Both call the Snowplow Console API.
 - **Tracking code**: the Snowplow tracker for your platform, installed with your project's package manager or loaded from the jsDelivr CDN. It sends events to your own Collector or Snowplow Micro. During onboarding, when there is no app to work on, the agent creates a demo app with `npm create vite@latest`.
 - **Snowplow Signals**: the agent adds code to your app that calls the Signals API.
 - **Neon**: during onboarding, when a trial account has no warehouse, the agent can create a free, temporary Postgres database on [Neon](https://neon.com), following the instructions it fetches from `neon.com`. It passes the connection to Snowplow to create a destination, and runs SQL on the database with `psql` or `curl`.
