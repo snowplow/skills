@@ -93,16 +93,18 @@ unset MCP_PRIVATE_KEY
 
 ### Set the private key secret
 
-If you have the key as a PEM file, write its hex form to a file. This needs OpenSSL 3, such as `brew install openssl`: the LibreSSL `openssl` that ships with macOS can't read Ed25519 keys.
+If you have the key as a PEM file, write its hex form to a temporary file. This needs OpenSSL 3, such as `brew install openssl`: the LibreSSL `openssl` that ships with macOS can't read Ed25519 keys. Run every block below in the same shell. `mktemp` creates the file outside the repository, readable only by you, and the `trap` deletes it when the shell exits, so the key can't be committed by mistake.
 
 ```bash
-openssl pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n' > key.hex
+keyfile="$(mktemp)"
+trap 'rm -f "$keyfile"' EXIT
+openssl pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n' > "$keyfile"
 ```
 
-`key.hex` must hold exactly 64 hex characters, with no `priv:` label, colons or spaces. Before you save it, check that it matches the public key that `snowplow.io` serves: the two lines this prints must show the same value.
+The file must hold exactly 64 hex characters, with no `priv:` label, colons or spaces. Before you save it, check that it matches the public key that `snowplow.io` serves: the two lines this prints must show the same value.
 
 ```bash
-printf '302e020100300506032b657004220420%s' "$(cat key.hex)" | xxd -r -p \
+printf '302e020100300506032b657004220420%s' "$(cat "$keyfile")" | xxd -r -p \
   | openssl pkey -inform DER -pubout -outform DER | tail -c 32 | base64
 curl -s https://snowplow.io/.well-known/mcp-registry-auth | sed 's/.*p=//'
 ```
@@ -110,8 +112,8 @@ curl -s https://snowplow.io/.well-known/mcp-registry-auth | sed 's/.*p=//'
 Then set the secret from the file rather than pasting it, so no stray characters get in, and delete the file:
 
 ```bash
-gh secret set MCP_REGISTRY_PRIVATE_KEY --env mcp-registry --repo snowplow/skills < key.hex
-rm key.hex
+gh secret set MCP_REGISTRY_PRIVATE_KEY --env mcp-registry --repo snowplow/skills < "$keyfile"
+rm -f "$keyfile"
 ```
 
 The publish workflow checks the secret's format before it logs in, and its error message says what is wrong with it, without printing it.

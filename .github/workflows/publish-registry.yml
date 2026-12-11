@@ -48,7 +48,9 @@ jobs:
         env:
           MCP_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
         run: |
-          key="$(printf '%s' "$MCP_PRIVATE_KEY" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          # Trim the whole value, as mcp-publisher does with strings.TrimSpace.
+          key="${MCP_PRIVATE_KEY#"${MCP_PRIVATE_KEY%%[![:space:]]*}"}"
+          key="${key%"${key##*[![:space:]]}"}"
           if [[ "$key" =~ ^[0-9a-fA-F]{64}$ ]]; then
             echo "MCP_REGISTRY_PRIVATE_KEY is 64 hex characters."
             exit 0
