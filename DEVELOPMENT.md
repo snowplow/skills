@@ -26,6 +26,7 @@ This page explains how the repository is laid out and how to test a change befor
 │       ├── .plugin/
 │       │   └── plugin.json       # open-plugin manifest
 │       ├── .mcp.json             # Snowplow MCP server (shared)
+│       ├── README.md             # plugin README: what it runs and connects to
 │       └── skills/               # bundled SKILL.md files (shared)
 ├── .npmrc                        # seven-day minimum release age for npm packages
 └── server.json                   # MCP Registry entry for the Snowplow MCP server
@@ -40,6 +41,8 @@ Two manifest formats coexist, so the repository works both as a native Claude Co
 
 The `.mcp.json` file and the `skills/` directory are shared by both formats, so there is no duplication there.
 
+`plugins/snowplow/README.md` describes what the plugin runs and connects to. Plugin directories require a README in the plugin folder and check it in their security review, so keep it accurate: update it when you change the server URL, the OAuth callback port or the command in `.mcp.json`, or when a skill starts using another external service or storing another credential.
+
 ### MCP Registry entry
 
 `server.json` describes the remote Snowplow MCP server for the [MCP Registry](https://registry.modelcontextprotocol.io), following the [`server.json` schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json). The schema caps `title` and `description` at 100 characters each. Search keywords go under `_meta["io.modelcontextprotocol.registry/publisher-provided"]`, because the schema has no top-level keywords field. Each publish to the registry needs a new `version` in `server.json`: see [Publish to the MCP Registry](#publish-to-the-mcp-registry).
@@ -53,6 +56,10 @@ The manifests are kept in sync by hand. When you change plugin metadata, such as
 - Bump `version` in `plugins/snowplow/.plugin/plugin.json` when you release a change. Leave `version` out of `plugins/snowplow/.claude-plugin/plugin.json` and out of the plugin entry in `.claude-plugin/marketplace.json`: Claude Code updates an installed plugin only when its version string changes, and with no version in either file it tracks commits instead. Existing Claude Code installs then pick up each merge to `main` on their next marketplace update, without a bump. Installs that the `plugins` CLI makes for other agents, such as Codex or VS Code, are local copies, so whatever the version says, they update only when the user runs `npx plugins add` again.
 
 To add a skill, create `plugins/snowplow/skills/<skill-name>/SKILL.md` with `name` and `description` frontmatter, then add it to the skills table in the [README](README.md). The plugin descriptions in both `plugin.json` files and both `marketplace.json` files list the skill areas, so update all four if the new skill adds an area.
+
+### Node.js version
+
+The docs give one minimum Node.js version, currently 24.15: in `README.md`, `plugins/snowplow/README.md`, `plugins/snowplow/skills/onboarding/SKILL.md` and `plugins/snowplow/skills/onboarding/references/instrumentation.md`. It follows the major version in [`.node-version`](.node-version), which CI runs on, raised to the highest minimum that the tools the skills run declare. Snowtype currently declares `>=24.15.0`. When you change `.node-version` or bump `mcp-remote`, check the declared minimums with `npm view <package>@<version> engines`, for `mcp-remote`'s dependencies too, and update all four files if the minimum goes up.
 
 ## Update mcp-remote
 
@@ -137,7 +144,7 @@ Every pull request runs [`.github/workflows/validate.yml`](.github/workflows/val
 - `server.json` changed but its `version` is already published to the registry. This check also calls the live registry.
 - `claude plugin validate` reports an error for the plugin or the marketplace. Warnings, such as the missing version, don't fail the check.
 - `npx plugins discover .` doesn't find the plugin.
-- A link in `README.md` or `DEVELOPMENT.md` is broken. To skip a site that blocks automated clients, add a pattern to [`.lycheeignore`](.lycheeignore).
+- A link in `README.md`, `DEVELOPMENT.md` or `plugins/snowplow/README.md` is broken. To skip a site that blocks automated clients, add a pattern to [`.lycheeignore`](.lycheeignore).
 - [actionlint](https://github.com/rhysd/actionlint) finds a problem in a workflow file.
 
 To reproduce a failure locally, run these commands from the repository root. They need `jq`, Node.js (the version in [`.node-version`](.node-version)), [uv](https://docs.astral.sh/uv/), cosign and Docker:
@@ -150,7 +157,7 @@ git fetch origin main && .github/scripts/check-server-version.sh
 npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate plugins/snowplow
 npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate .
 npx --yes plugins@1.3.9 discover .
-docker run --rm -v "$PWD:/input" -w /input lycheeverse/lychee:0.24.2 --no-progress --max-retries 3 README.md DEVELOPMENT.md
+docker run --rm -v "$PWD:/input" -w /input lycheeverse/lychee:0.24.2 --no-progress --max-retries 3 README.md DEVELOPMENT.md plugins/snowplow/README.md
 docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 ```
 
