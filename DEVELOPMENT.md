@@ -83,7 +83,8 @@ The workflow logs in with HTTP domain verification for `snowplow.io`. The regist
 Read the run's log first:
 
 - **`already exists`**: that `version` is already published. Bump it in a new pull request.
-- **A login error**: the secret isn't the hex private key, or the key served at `snowplow.io` has changed.
+- **The "Check the private key format" step fails**: the secret isn't the 64-character hex private key. Set it again as described in [Set the private key secret](#set-the-private-key-secret).
+- **A login error**: the secret doesn't match the key served at `snowplow.io`, or that key has changed.
 - **A network or registry error**: run the workflow again from the Actions tab with **Run workflow** on `main`.
 
 To publish by hand, you need the private key, `curl` and [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) (`brew install cosign`). From the repository root, on an up-to-date `main`:
@@ -97,7 +98,32 @@ read -rs MCP_PRIVATE_KEY && export MCP_PRIVATE_KEY   # paste the hex key; it isn
 unset MCP_PRIVATE_KEY
 ```
 
-If you have the key as a PEM file, print its hex form with `openssl pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n'`.
+### Set the private key secret
+
+If you have the key as a PEM file, write its hex form to a temporary file. This needs OpenSSL 3, such as `brew install openssl`: the LibreSSL `openssl` that ships with macOS can't read Ed25519 keys. Run every block below in the same shell. `mktemp` creates the file outside the repository, readable only by you, and the `trap` deletes it when the shell exits, so the key can't be committed by mistake.
+
+```bash
+keyfile="$(mktemp)"
+trap 'rm -f "$keyfile"' EXIT
+openssl pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n' > "$keyfile"
+```
+
+The file must hold exactly 64 hex characters, with no `priv:` label, colons or spaces. Before you save it, check that it matches the public key that `snowplow.io` serves: the two lines this prints must show the same value.
+
+```bash
+printf '302e020100300506032b657004220420%s' "$(cat "$keyfile")" | xxd -r -p \
+  | openssl pkey -inform DER -pubout -outform DER | tail -c 32 | base64
+curl -s https://snowplow.io/.well-known/mcp-registry-auth | sed 's/.*p=//'
+```
+
+Then set the secret from the file rather than pasting it, so no stray characters get in, and delete the file:
+
+```bash
+gh secret set MCP_REGISTRY_PRIVATE_KEY --env mcp-registry --repo snowplow/skills < "$keyfile"
+rm -f "$keyfile"
+```
+
+The publish workflow checks the secret's format before it logs in, and its error message says what is wrong with it, without printing it.
 
 ### Update mcp-publisher
 

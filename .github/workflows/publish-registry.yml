@@ -42,6 +42,31 @@ jobs:
 
       # The key is the hex Ed25519 private key whose public half is served at
       # https://snowplow.io/.well-known/mcp-registry-auth. mcp-publisher rejects PEM.
+      # Check the secret's shape first, so a wrong format fails with a hint instead of a
+      # hex decoding error. Never print the value itself.
+      - name: Check the private key format
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
+        run: |
+          # Trim the whole value, as mcp-publisher does with strings.TrimSpace.
+          key="${MCP_PRIVATE_KEY#"${MCP_PRIVATE_KEY%%[![:space:]]*}"}"
+          key="${key%"${key##*[![:space:]]}"}"
+          if [[ "$key" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            echo "MCP_REGISTRY_PRIVATE_KEY is 64 hex characters."
+            exit 0
+          fi
+          if [[ -z "$key" ]]; then
+            hint="it is empty, or the mcp-registry environment doesn't have it"
+          elif [[ "$key" == *BEGIN* ]]; then
+            hint="it is a PEM key"
+          elif [[ "$key" == *priv:* || "$key" == *pub:* || "$key" == *:* ]]; then
+            hint="it is 'openssl pkey -text' output: keep only the bytes after 'priv:', without colons or spaces"
+          else
+            hint="it is ${#key} characters long, or contains characters that aren't hex"
+          fi
+          echo "::error::MCP_REGISTRY_PRIVATE_KEY must be the 64-character hex Ed25519 private key, but ${hint}. See 'Set the private key secret' in DEVELOPMENT.md."
+          exit 1
+
       - name: Log in to the MCP Registry
         env:
           MCP_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
