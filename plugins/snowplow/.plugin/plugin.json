@@ -1,8 +1,8 @@
 {
   "name": "snowplow",
   "displayName": "Snowplow",
-  "description": "Snowplow skills bundled with the Snowplow MCP server. Includes guided onboarding, tracking design, implementation guidance, Signals, adapters for existing analytics tools, pipeline infrastructure, console operations, and troubleshooting.",
-  "version": "0.3.1",
+  "description": "Snowplow skills bundled with the Snowplow MCP server. Includes guided onboarding, data specs, tracking design, implementation guidance, local testing with Micro, Signals, adapters for existing analytics tools, pipeline infrastructure, console operations, troubleshooting, failed event recovery, and warehouse SQL patterns.",
+  "version": "0.4.0",
   "author": {
     "name": "Snowplow Analytics",
     "url": "https://snowplow.io"

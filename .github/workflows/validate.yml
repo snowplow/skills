@@ -106,6 +106,14 @@ jobs:
           npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate . || status=1
           exit "$status"
 
+      # Names and trigger phrases must be unique across skills, so two skills never
+      # compete for the same request, and every file a skill points to must exist.
+      - name: Skills have unique names and triggers, and their file references resolve
+        if: ${{ !cancelled() }}
+        run: |
+          node --test scripts/check-skills.test.mjs
+          node scripts/check-skills.mjs
+
       - name: plugins CLI discovers the plugin
         if: ${{ !cancelled() }}
         run: |
