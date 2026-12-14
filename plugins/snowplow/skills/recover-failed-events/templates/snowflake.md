@@ -212,6 +212,7 @@ WITH prep AS (
     WHERE <load_tstamp window>
       AND f.value:schema::STRING = '<failing_schema_uri>'
       AND app_id = '<app_id>'
+      AND ARRAY_SIZE(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
 )
 SELECT
     COUNT(*)                                                                     AS total_rows,
@@ -283,6 +284,7 @@ WITH prep AS (
          LATERAL FLATTEN(input => src.contexts_com_snowplowanalytics_snowplow_failure_1) f
     WHERE load_tstamp::DATE > CURRENT_DATE - INTERVAL '<days> DAY'
       AND app_id = '<app_id>'
+      AND ARRAY_SIZE(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       AND f.value:schema::STRING = '<failing_schema_uri>'
       -- add for a mixed-source schema: AND f.value:errors[0]:source::STRING = '<source>'
 ),
@@ -364,6 +366,7 @@ SELECT
     || '         LATERAL FLATTEN(input => src.contexts_com_snowplowanalytics_snowplow_failure_1) f\n'
     || '    WHERE load_tstamp::DATE > CURRENT_DATE - INTERVAL ''<days> DAY''\n'
     || '      AND app_id = ''<app_id>''\n'
+    || '      AND ARRAY_SIZE(contexts_com_snowplowanalytics_snowplow_failure_1) = 1\n'
     || '      AND f.value:schema::STRING = ''<failing_schema_uri>''\n'
     || '      AND f.value:errors[0]:source::STRING = ''<source>''\n'
     || ')\n'
@@ -477,6 +480,7 @@ WHERE g.load_tstamp::DATE > CURRENT_DATE - INTERVAL '<days> DAY'
          LATERAL FLATTEN(input => src.contexts_com_snowplowanalytics_snowplow_failure_1) f
     WHERE src.load_tstamp::DATE > CURRENT_DATE - INTERVAL '<days> DAY'
       AND src.app_id = '<app_id>'
+      AND ARRAY_SIZE(src.contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       AND f.value:schema::STRING = '<failing_schema_uri>'
   );
 ```

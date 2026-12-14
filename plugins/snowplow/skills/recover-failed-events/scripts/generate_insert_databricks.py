@@ -196,6 +196,7 @@ def make_insert(good_columns, failed_col_names, cfg, recovery_expr):
         + "    LATERAL VIEW explode(contexts_com_snowplowanalytics_snowplow_failure_1) t AS f\n"
         + "    WHERE %s\n" % time_filter(cfg)
         + "      AND app_id = '%s'\n" % app_id_safe
+        + "      AND size(contexts_com_snowplowanalytics_snowplow_failure_1) = 1\n"
         + "      AND f.schema = '%s'\n" % schema_safe
         + source_predicate
         + ")\n"

@@ -198,6 +198,7 @@ WITH prep AS (
          UNNEST(contexts_com_snowplowanalytics_snowplow_failure_1) AS f
     WHERE DATE(load_tstamp) > DATE_SUB(CURRENT_DATE(), INTERVAL <days> DAY)
       AND app_id = '<app_id>'
+      AND ARRAY_LENGTH(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       AND f.schema = '<failing_schema_uri>'
 )
 SELECT
@@ -288,6 +289,7 @@ WITH prep AS (
          UNNEST(src.contexts_com_snowplowanalytics_snowplow_failure_1) AS failure_entry
     WHERE DATE(load_tstamp) > DATE_SUB(CURRENT_DATE(), INTERVAL <days> DAY)
       AND app_id = '<app_id>'
+      AND ARRAY_LENGTH(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       AND failure_entry.schema = '<failing_schema_uri>'
 )
 SELECT
@@ -356,6 +358,7 @@ WITH prep AS (
        UNNEST(src.contexts_com_snowplowanalytics_snowplow_failure_1) AS failure_entry
   WHERE DATE(load_tstamp) > DATE_SUB(CURRENT_DATE(), INTERVAL <days> DAY)
     AND app_id = '<app_id>'
+    AND ARRAY_LENGTH(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
     AND failure_entry.schema = '<failing_schema_uri>'
     AND JSON_VALUE(failure_entry.errors[SAFE_OFFSET(0)].source) = '<source>'
 )
@@ -470,6 +473,7 @@ WHERE DATE(g.load_tstamp) > DATE_SUB(CURRENT_DATE(), INTERVAL <days> DAY)
          UNNEST(contexts_com_snowplowanalytics_snowplow_failure_1) AS f
     WHERE DATE(load_tstamp) > DATE_SUB(CURRENT_DATE(), INTERVAL <days> DAY)
       AND app_id = '<app_id>'
+      AND ARRAY_LENGTH(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       AND f.schema = '<failing_schema_uri>'
   );
 ```

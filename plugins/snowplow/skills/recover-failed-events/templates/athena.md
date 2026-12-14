@@ -179,6 +179,7 @@ WITH prep AS (
     WHERE <load_tstamp window>
       AND failure_ctx.schema = '<failing_schema_uri>'
       AND app_id = '<app_id>'
+      AND cardinality(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
 )
 SELECT
     COUNT(*)                                                                              AS total_rows,
@@ -248,6 +249,7 @@ WITH prep AS (
     FROM <failed_database>.<failed_table>
     WHERE load_tstamp > current_timestamp - interval '<days>' day
       AND app_id = '<app_id>'
+      AND cardinality(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       -- keep events that failed on this schema at ANY array position (not just [1]); the UNNEST below
       -- then picks the matching element. any_match prunes the scan without dropping index-1+ events.
       AND any_match(contexts_com_snowplowanalytics_snowplow_failure_1, x -> x.schema = '<failing_schema_uri>')
@@ -358,6 +360,7 @@ WITH prep AS (
     FROM <failed_database>.<failed_table>
     WHERE load_tstamp > current_timestamp - interval '<days>' day
       AND app_id = '<app_id>'
+      AND cardinality(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       AND any_match(contexts_com_snowplowanalytics_snowplow_failure_1,
                     x -> x.schema = '<failing_schema_uri>')
 ),
@@ -479,6 +482,7 @@ WHERE g.load_tstamp > current_timestamp - interval '<days>' day
     FROM <failed_database>.<failed_table>
     WHERE load_tstamp > current_timestamp - interval '<days>' day
       AND app_id = '<app_id>'
+      AND cardinality(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       AND any_match(contexts_com_snowplowanalytics_snowplow_failure_1,
                     x -> x.schema = '<failing_schema_uri>')
   );

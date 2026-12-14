@@ -111,9 +111,10 @@ inserts the whole event. If the event also failed on another entity, that entity
 the good table, and a later run for it either stops at the duplicate pre-check or inserts the same
 `event_id` a second time. So count the events of the target schema that have more than one failure
 (array length: `cardinality(...)` on Athena, `ARRAY_LENGTH(...)` on BigQuery, `size(...)` on Databricks,
-`ARRAY_SIZE(...)` on Snowflake, on `contexts_com_snowplowanalytics_snowplow_failure_1`). Add
-"array length = 1" to the filter of **every** query of this run (profiling, test SELECT, row counts,
-duplicate pre-check, and the INSERT, including one a bundled generator wrote). Tell the user how many
+`ARRAY_SIZE(...)` on Snowflake, on `contexts_com_snowplowanalytics_snowplow_failure_1`). The pack's
+profiling, test SELECT, INSERT, INSERT-generator and duplicate pre-check queries and the two bundled
+generators already carry this "array length = 1" filter: never remove it, and add it to any other
+query of this run, such as the row count the gate compares. Tell the user how many
 events were left out and that this skill does not recover them: all their failures would have to be
 repaired in one INSERT.
 

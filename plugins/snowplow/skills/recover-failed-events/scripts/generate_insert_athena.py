@@ -159,6 +159,7 @@ def make_insert(good_columns, failed_col_names, cfg, recovery_expr):
         + f"{cfg['FAILED_DATABASE']}.{cfg['FAILED_TABLE']}\n"
         + f"    WHERE {time_filter(cfg)}\n"
         + f"      AND app_id = '{app_id_safe}'\n"
+        + "      AND cardinality(contexts_com_snowplowanalytics_snowplow_failure_1) = 1\n"
         + "      AND any_match(contexts_com_snowplowanalytics_snowplow_failure_1,\n"
         + f"                    x -> x.schema = '{schema_safe}')\n"
         + "),\n"

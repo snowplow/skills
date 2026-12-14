@@ -198,6 +198,7 @@ WITH prep AS (
     WHERE <load_tstamp window>
       AND f.schema = '<failing_schema_uri>'
       AND app_id = '<app_id>'
+      AND size(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
 )
 SELECT
     COUNT(*)                                                                          AS total_rows,
@@ -267,6 +268,7 @@ WITH prep AS (
          LATERAL VIEW explode(contexts_com_snowplowanalytics_snowplow_failure_1) t AS f
     WHERE DATE(load_tstamp) > DATE_SUB(CURRENT_DATE(), <days>)
       AND app_id = '<app_id>'
+      AND size(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       AND f.schema = '<failing_schema_uri>'
 )
 SELECT
@@ -292,6 +294,7 @@ WITH prep AS (
          LATERAL VIEW explode(contexts_com_snowplowanalytics_snowplow_failure_1) t AS f
     WHERE DATE(load_tstamp) > DATE_SUB(CURRENT_DATE(), <days>)
       AND app_id = '<app_id>'
+      AND size(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       AND f.schema = '<failing_schema_uri>'
 )
 SELECT
@@ -450,6 +453,7 @@ SELECT concat(
     '       LATERAL VIEW explode(contexts_com_snowplowanalytics_snowplow_failure_1) t AS f\n',
     '  WHERE DATE(load_tstamp) > DATE_SUB(CURRENT_DATE(), <days>)\n',
     '    AND app_id = \'<app_id>\'\n',
+    '    AND size(contexts_com_snowplowanalytics_snowplow_failure_1) = 1\n',
     '    AND f.schema = \'<failing_schema_uri>\'\n',
     -- mixed-source schema only: scope prep to the source being recovered, exactly as the
     -- primary script's FAILURE_SOURCE does. Omit if the drill-in showed a single source.
@@ -571,6 +575,7 @@ WHERE DATE(g.load_tstamp) > DATE_SUB(CURRENT_DATE(), <days>)
          LATERAL VIEW explode(contexts_com_snowplowanalytics_snowplow_failure_1) t AS f
     WHERE DATE(load_tstamp) > DATE_SUB(CURRENT_DATE(), <days>)
       AND app_id = '<app_id>'
+      AND size(contexts_com_snowplowanalytics_snowplow_failure_1) = 1
       AND f.schema = '<failing_schema_uri>'
   );
 ```
