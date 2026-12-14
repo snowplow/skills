@@ -26,6 +26,7 @@ Don't use this skill when:
 
 - Docker installed and running
 - Docker Compose v2+ installed
+- Python 3 with the `requests` package, which the scripts that validate Micro, send a test event and check the results import. Install it in a virtual environment: `python3 -m venv .venv && .venv/bin/pip install requests`, then run those scripts with `.venv/bin/python`
 - (Optional) Local schema files in Iglu-compatible structure
 - (Optional) Enrichment configuration files
 
@@ -57,8 +58,10 @@ python scripts/setup_micro.py --port 9090 \
 ```
 
 The script generates:
-- `docker-compose.yml` - Docker configuration
+- `docker-compose.yml` - Docker configuration. Micro's port is published on `127.0.0.1` only, so other machines on the network cannot read the test events
 - Instructions for manually creating a `.env` file (if using Iglu registry)
+
+The script stops without writing anything when the output file already exists, so it never replaces the application's own `docker-compose.yml`. In that case pass `--output docker-compose.micro.yml` and add `-f docker-compose.micro.yml` to every `docker compose` command below. Pass `--force` only to regenerate a file this script wrote before.
 
 **Important:** If using an Iglu registry, the user must manually create a `.env` file with their API key:
 ```

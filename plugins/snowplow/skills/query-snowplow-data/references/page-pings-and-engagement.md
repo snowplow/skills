@@ -27,7 +27,8 @@ the tracker configuration for the actual values rather than assuming defaults.
 
 ```
 -- pseudo-code: epoch_seconds() stands for the dialect's epoch extraction
-engaged_time = heartbeat * (n_distinct_ping_buckets - 1) + min_visit_length
+engaged_time = CASE WHEN n_distinct_ping_buckets = 0 THEN 0
+                    ELSE heartbeat * (n_distinct_ping_buckets - 1) + min_visit_length END
 n_distinct_ping_buckets = COUNT(DISTINCT FLOOR(epoch_seconds(dvce_created_tstamp) / heartbeat))
 ```
 

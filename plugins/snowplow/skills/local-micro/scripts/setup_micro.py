@@ -66,7 +66,7 @@ services:
     image: snowplow/snowplow-micro:4.2.0
     container_name: snowplow-micro
     ports:
-      - "{port}:{port}"
+      - "127.0.0.1:{port}:{port}"
 """
 
     # Add volume mounts if needed
@@ -170,7 +170,23 @@ Examples:
         help="Output file path (default: docker-compose.yml)"
     )
 
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite the output file if it already exists"
+    )
+
     args = parser.parse_args()
+
+    if os.path.exists(args.output) and not args.force:
+        print(
+            f"[ERROR] {args.output} already exists and was not changed. "
+            "Use --output with another file name (for example docker-compose.micro.yml, "
+            "then start it with 'docker compose -f docker-compose.micro.yml up -d'), "
+            "or use --force to overwrite it.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
     # Validate inputs
     errors = []

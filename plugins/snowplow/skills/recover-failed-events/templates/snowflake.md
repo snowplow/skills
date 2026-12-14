@@ -24,7 +24,8 @@ load_tstamp::DATE > CURRENT_DATE - INTERVAL '<days> DAY'
 ```
 
 Use the **same** window in every query (identification, inspection, test, INSERT, duplicate
-pre-check) so the identified, validated, and recovered sets match.
+pre-check) so the identified, validated, and recovered sets match. One exception: in the duplicate
+pre-check, the good-table side keeps only the lower bound (see *Duplicate pre-check*).
 
 ---
 
@@ -457,9 +458,14 @@ recovery — running again would duplicate them. This one query **is** the whole
 already-recovered `event_id`s, so an empty result is the all-clear and any rows are exactly the ones to
 investigate. **Expect no rows.** (No separate `COUNT(*)` pass — it would scan the same data twice.)
 
-The good-table side carries the **same `load_tstamp` window** as the failed side: a recovered row's
-`load_tstamp` is stamped at recovery time (after the failures landed), so the window that bounds the
-failed events safely bounds the good-table scan too, instead of scanning its full history.
+The good-table side carries only the **lower bound** of the failed side's `load_tstamp` window, and
+**never its upper bound**. A recovered row's `load_tstamp` is stamped at recovery time, which is after
+the failures landed, so the lower bound is safe and keeps the scan from reading the full history.
+But an upper bound would hide earlier recoveries: with a bounded window (for example failures from
+March, recovered in December), the rows of a previous recovery have a December `load_tstamp`, a good-table
+scan that ends in March does not see them, and the INSERT writes them a second time. With a lookback
+window the query below is already correct. With a bounded window, keep both bounds on the failed side
+and use only `load_tstamp >= <start>` on the good side.
 
 ```sql
 SELECT g.event_id AS already_in_good

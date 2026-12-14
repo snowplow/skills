@@ -106,6 +106,17 @@ Recover **one schema per run** and re-run identification after each to see what 
 recovery path matches the target schema on the flattened element, so an event whose target failure
 isn't first is still recovered.
 
+**Only recover events whose failure array has exactly one element.** A run repairs one column and
+inserts the whole event. If the event also failed on another entity, that entity stays unrepaired in
+the good table, and a later run for it either stops at the duplicate pre-check or inserts the same
+`event_id` a second time. So count the events of the target schema that have more than one failure
+(array length: `cardinality(...)` on Athena, `ARRAY_LENGTH(...)` on BigQuery, `size(...)` on Databricks,
+`ARRAY_SIZE(...)` on Snowflake, on `contexts_com_snowplowanalytics_snowplow_failure_1`). Add
+"array length = 1" to the filter of **every** query of this run (profiling, test SELECT, row counts,
+duplicate pre-check, and the INSERT, including one a bundled generator wrote). Tell the user how many
+events were left out and that this skill does not recover them: all their failures would have to be
+repaired in one INSERT.
+
 Then run the **row-level drill-in** to form a fix hypothesis — including whether this is a
 `ResolutionError` (Iglu couldn't resolve the schema) rather than a `ValidationError` (data didn't
 conform). Read the `source` sub-field (contexts vs unstruct) from *inside* the `errors` element, using
@@ -185,7 +196,17 @@ column is right *before* any INSERT. If it's wrong, fix the expression and re-ru
 Confirm, on the test SELECT output: the reconstructed column's type/shape matches the target
 field-for-field; the row count equals the failed-event count for this schema + app_id + source; there
 are no unexpected NULLs (the pack flags the warehouse where a NULL is a silent bad-cast, not an error);
-and the repaired values are actually corrected. Only pass the gate when all four hold.
+and the repaired values are actually corrected.
+
+Then check the rebuilt payload against the **JSON Schema itself**, not only the warehouse type. A value
+can pass every cast and still be invalid: a string outside its `enum` or `pattern`, a number below its
+`minimum` or above its `maximum`, a string longer than `maxLength`, a missing `required` field, or an
+extra field when `additionalProperties` is `false`. Read the schema version the rebuilt column targets
+(`get_schema_properties`, or the schema file the user gives) and, on the test SELECT output, count the
+rows that break each constraint the schema declares. The count must be zero. This matters most for a
+`ResolutionError`, where the payload was never validated against the schema at all.
+
+Only pass the gate when all five hold.
 
 ## Phase 6 — Choose the write path
 

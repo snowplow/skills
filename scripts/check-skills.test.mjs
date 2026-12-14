@@ -41,6 +41,26 @@ test("referencedPaths finds skill paths and skips placeholders, URLs and other f
   assert.deepEqual(paths, ["references/a.md", "scripts/run.py"]);
 });
 
+test("referencedPaths keeps a relative prefix", () => {
+  assert.deepEqual(referencedPaths("Run `../../scripts/run.py` and ./references/a.md."), [
+    "../../scripts/run.py",
+    "./references/a.md",
+  ]);
+});
+
+test("a relative reference is resolved from the file that names it", () => {
+  const files = {
+    "README.md": readme,
+    "plugins/p/skills/alpha/SKILL.md": skill({ name: "alpha", description: "A. Triggers: one, two." }),
+    "plugins/p/skills/beta/SKILL.md": skill({ name: "beta", description: "B. Triggers: three." }),
+    "plugins/p/skills/alpha/examples/demo/README.md": "Run `../../scripts/run.py`.\n",
+  };
+  const missing = checkAll(repo(files));
+  assert.deepEqual(missing.errors, ["alpha: examples/demo/README.md refers to ../../scripts/run.py, which does not exist"]);
+  const present = checkAll(repo({ ...files, "plugins/p/skills/alpha/scripts/run.py": "" }));
+  assert.deepEqual(present.errors, []);
+});
+
 test("a valid pair of skills passes", () => {
   const root = repo({
     "README.md": readme,

@@ -125,10 +125,10 @@ API key is missing, expired, or lacks permissions.
 
 **Check key is set:**
 ```bash
-docker exec snowplow-micro env | grep MICRO_IGLU_API_KEY
+docker exec snowplow-micro sh -c '[ -n "$MICRO_IGLU_API_KEY" ] && echo "MICRO_IGLU_API_KEY is set" || echo "MICRO_IGLU_API_KEY is not set"'
 ```
 
-Should show the API key (masked).
+This says whether the key is set and does not print its value. Never print the key itself.
 
 **Test key manually:**
 ```bash
@@ -146,7 +146,7 @@ Should return schema list if key is valid.
 3. Restart Micro
 
 **If key is missing:**
-- Ensure you passed `--iglu-api-key` to setup script
+- Ensure the `.env` file next to `docker-compose.yml` contains `SNOWPLOW_IGLU_API_KEY=<your key>` (run the setup script with `--create-env-file` to get the template)
 - Check docker-compose.yml has `MICRO_IGLU_API_KEY` environment variable
 
 **If permissions insufficient:**
@@ -183,7 +183,7 @@ Fix URL and regenerate config:
 ```bash
 python scripts/setup_micro.py --port 9090 \
   --iglu-registry-url https://com-example.iglu.snplow.net/api \
-  --iglu-api-key your-key
+  --create-env-file --force
 
 docker compose restart
 ```
@@ -237,7 +237,7 @@ Then use `--schemas-path` to load them locally on subsequent runs.
 
 2. **Check Micro environment:**
    ```bash
-   docker exec snowplow-micro env | grep MICRO_IGLU
+   docker exec snowplow-micro env | grep MICRO_IGLU | sed 's/\(API_KEY=\).*/\1<redacted>/'
    ```
 
 3. **Restart with logs:**

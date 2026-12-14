@@ -48,9 +48,10 @@ export function parseTriggers(description) {
 }
 
 // Paths such as `references/athena.md` or `scripts/setup.py` named in a Markdown file.
+// A path can start with `./` or `../`, which is then resolved from the file that names it.
 // Placeholders (`<warehouse>`, `{{ name }}`, `*`) are not paths, so they are skipped.
 export function referencedPaths(markdown) {
-  const pattern = new RegExp(`(?<![\\w./-])(?:${SKILL_SUBDIRS.join("|")})/[\\w./-]*\\w`, "g");
+  const pattern = new RegExp(`(?<![\\w./-])(?:\\.\\.?/)*(?:${SKILL_SUBDIRS.join("|")})/[\\w./-]*\\w`, "g");
   const withoutPlaceholders = markdown.replace(
     new RegExp(`(?:${SKILL_SUBDIRS.join("|")})/[\\w./-]*[<{*][^\\s\`)]*`, "g"),
     "",
@@ -88,9 +89,9 @@ export function checkSkill(skillDir) {
 
   for (const file of markdownFiles(skillDir)) {
     for (const path of referencedPaths(readFileSync(file, "utf8"))) {
-      const fromSkill = join(skillDir, path);
       const fromFile = join(file, "..", path);
-      if (!existsSync(fromSkill) && !existsSync(fromFile)) {
+      const found = path.startsWith(".") ? existsSync(fromFile) : existsSync(join(skillDir, path)) || existsSync(fromFile);
+      if (!found) {
         errors.push(`${relative(skillDir, file)} refers to ${path}, which does not exist`);
       }
     }
