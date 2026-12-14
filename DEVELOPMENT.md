@@ -22,6 +22,7 @@ This page explains how the repository is laid out and how to test a change befor
 ├── plugins/
 │   └── snowplow/
 │       ├── .claude-plugin/
+│       │   ├── icon.png          # plugin directory listing icon, 512×512 PNG
 │       │   └── plugin.json       # Claude Code native manifest
 │       ├── .plugin/
 │       │   └── plugin.json       # open-plugin manifest
