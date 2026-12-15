@@ -1,12 +1,12 @@
 ---
 name: mcp-server-tracking
-description: "Example tracking design and data model for tracking the usage of the user's own MCP server with Snowplow: one event per tool call, one per client connection, an optional feedback event, the entities they carry, and SQL that turns the events into tool calls and sessions. An appendix to tracking-design and implementation-guidance for this one use case. Use when the user wants to know who uses their MCP server, which tools are called, how those calls end, or how calls group into sessions, even if they don't name Snowplow. Not for tracking anything other than an MCP server: use tracking-design to design it and implementation-guidance to instrument it. Triggers: track my MCP server, MCP server analytics, MCP server usage, MCP tool usage, tool call tracking, MCP clients, MCP sessions."
+description: "Example tracking design and data model for tracking the usage of the user's own MCP server with Snowplow: one event per tool call, one per client connection, an optional feedback event, the entities they carry, and SQL that turns the events into tool calls and sessions. Reference material that tracking-design loads to design the tracking and implementation-guidance loads to instrument the server; they own the workflow. Not for tracking anything other than an MCP server: use tracking-design and implementation-guidance alone. Triggers: MCP server tracking design, MCP tool call events, MCP client connection events, MCP sessions data model."
 compatibility: Requires Node.js for the mcp-remote connector and OAuth-based access to Snowplow Console.
 ---
 
 # Track an MCP server
 
-This skill is an appendix to the tracking-design and implementation-guidance skills. It covers one use case, tracking the usage of the user's own remote MCP server, with an example tracking design to base the definitions on and an example data model for the events. It owns no workflow: tracking-design creates, versions and publishes the data structures and the tracking plan, and implementation-guidance instruments the server, tests the events and releases them to production.
+This skill is an appendix to the tracking-design and implementation-guidance skills. It covers one use case, tracking the usage of the user's own remote MCP server, with an example tracking design to base the definitions on and an example data model for the events. It owns no workflow: tracking-design creates, versions and publishes the data structures and the tracking plan, and implementation-guidance instruments the server, tests the events and releases them to production. If you reached this skill without tracking-design, load tracking-design first and follow its workflow, and come back here for the example.
 
 ## When this applies
 
