@@ -36,6 +36,7 @@ tool_calls as (
     where unstruct_event_{{VENDOR_COLUMN}}_tool_called_1:surface::string = 'mcp'
 ),
 
+-- calls with no session id have no position and no neighbours
 sequenced as (
     select
         *,
