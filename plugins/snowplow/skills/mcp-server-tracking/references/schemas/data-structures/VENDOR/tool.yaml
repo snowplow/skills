@@ -1,0 +1,30 @@
+apiVersion: v1
+resourceType: data-structure
+meta:
+  hidden: false
+  schemaType: entity
+  customData: {}
+data:
+  $schema: http://iglucentral.com/schemas/com.snowplowanalytics.self-desc/schema/jsonschema/1-0-0#
+  self:
+    vendor: "{{VENDOR}}"
+    name: tool
+    format: jsonschema
+    version: 1-0-0
+  type: object
+  description: The capability an MCP client invoked on the MCP server
+  properties:
+    name:
+      type: string
+      description: The tool name as advertised to clients
+      maxLength: 64
+    operation:
+      type: string
+      description: Whether the tool reads state or changes it
+      enum:
+        - read
+        - write
+  required:
+    - name
+    - operation
+  additionalProperties: false

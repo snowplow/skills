@@ -1,0 +1,30 @@
+apiVersion: v1
+resourceType: data-structure
+meta:
+  hidden: false
+  schemaType: entity
+  customData: {}
+data:
+  $schema: http://iglucentral.com/schemas/com.snowplowanalytics.self-desc/schema/jsonschema/1-0-0#
+  self:
+    vendor: "{{VENDOR}}"
+    name: requester
+    format: jsonschema
+    version: 1-0-0
+  type: object
+  description: Who made the call, resolved from the verified credential
+  properties:
+    id:
+      type: string
+      description: The user's UUID on the single sign-on path, the API key's UUID on the API key path
+      format: uuid
+    credential_type:
+      type: string
+      description: The kind of credential the call authenticated with
+      enum:
+        - oauth
+        - api-key
+  required:
+    - id
+    - credential_type
+  additionalProperties: false
