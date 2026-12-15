@@ -53,7 +53,7 @@ Load the tracking-design skill to create the definitions from these references. 
 
 Load the implementation-guidance skill to instrument the server and ship the tracking. Hold the instrumentation to the three rules that are specific to an MCP server:
 
-- Emit `tool_called` in one place, at the server boundary that wraps every tool, never inside a tool. A tool with an event of its own, such as `feedback_sent`, sends that event in addition.
+- Emit `tool_called` in one place, at the server boundary that wraps every tool, never inside a tool. A tool with an event of its own, such as `feedback_sent`, sends that event in addition. The MCP SDK rejects arguments that fail a tool's input schema before the boundary sees the call, so register each tool with a schema the SDK only advertises and validate the arguments inside the boundary: the rejected call is then recorded as `invalid_arguments` and answered with the error the SDK would have given. Never patch the SDK's internals to catch it.
 - Send no prompt, no tool argument and no tool result in any event. The resource `id` and the free text of `feedback_sent` are the only exceptions.
 - Send `client_connected` only on protocol revisions that open with a handshake.
 
