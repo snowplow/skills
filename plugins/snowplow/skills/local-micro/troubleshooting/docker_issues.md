@@ -292,8 +292,12 @@ systeminfo  # Windows
 # Container logs
 docker logs snowplow-micro > micro-logs.txt
 
-# Compose config
-docker compose config > compose-config.txt
+# Compose config, with credentials removed
+docker compose config | sed -E 's/(API_KEY[=:] *).*/\1<redacted>/' > compose-config.txt
 ```
+
+`docker compose config` resolves the values from `.env`, so without the `sed` step the file would hold
+your Iglu registry API key. Read `compose-config.txt` and `micro-logs.txt` before you share them, and
+remove any other credential, such as one in an enrichment configuration.
 
 Include this info when asking for help.

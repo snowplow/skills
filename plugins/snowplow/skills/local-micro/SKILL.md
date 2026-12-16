@@ -141,7 +141,7 @@ Python belongs in this skill's bundled scripts (`setup_micro.py`, `validate_micr
 - `scripts/setup_micro.py` - Generate docker-compose.yml with optional schema/enrichment mounting
 - `scripts/validate_micro.py` - Verify Micro is running correctly
 - `scripts/send_test_event.py` - Send a test page_view event
-- `scripts/check_good_bad.py` - Query /good endpoint to see received events
+- `scripts/check_good_bad.py` - Query the /good and /bad endpoints to see received and failed events; exits with 1 when any event is bad
 
 Run any script with `--help` for usage details.
 

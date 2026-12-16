@@ -94,7 +94,7 @@ def main():
         print("\nTroubleshooting:")
         print("  - Ensure Docker is running: docker ps")
         print("  - Check Micro logs: docker logs snowplow-micro")
-        print("  - Verify port is not in use: lsof -i :{args.port}")
+        print(f"  - Verify port is not in use: lsof -i :{args.port}")
         sys.exit(1)
 
     # Check endpoints

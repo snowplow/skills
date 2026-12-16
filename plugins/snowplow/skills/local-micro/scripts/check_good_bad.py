@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-Queries Micro's /good endpoint and formats the output.
+Queries Micro's /good and /bad endpoints and formats the output.
+
+Exits with 1 when an endpoint can't be read or when there are bad events.
 """
 
 import argparse
@@ -57,7 +59,7 @@ def format_event_summary(event):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Check Snowplow Micro good endpoint",
+        description="Check Snowplow Micro good and bad endpoints",
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
 
@@ -85,26 +87,34 @@ def main():
 
     print(f"Checking Snowplow Micro endpoints on port {args.port}...\n")
 
-    # Check good events
-    print("=== GOOD EVENTS ===")
-    good_events, error = check_endpoint(args.port, "good", args.filter_vendor)
+    failed = False
+    bad_count = 0
+    for endpoint in ("good", "bad"):
+        print(f"=== {endpoint.upper()} EVENTS ===")
+        events, error = check_endpoint(args.port, endpoint, args.filter_vendor)
 
-    if error:
-        print(f"[ERROR] {error}")
-    elif not good_events:
-        print("No good events found")
-    else:
-        print(f"Found {len(good_events)} good event(s)\n")
-
-        if args.format == "full":
-            print(json.dumps(good_events, indent=2))
+        if error:
+            print(f"[ERROR] {error}")
+            failed = True
+        elif not events:
+            print(f"No {endpoint} events found")
         else:
-            for i, event in enumerate(good_events, 1):
-                summary = format_event_summary(event)
-                print(f"{i}. {json.dumps(summary, indent=2)}")
+            print(f"Found {len(events)} {endpoint} event(s)\n")
+            if endpoint == "bad":
+                bad_count = len(events)
 
-    # Exit with error only if we couldn't fetch good events
-    sys.exit(0 if good_events is not None else 1)
+            if args.format == "full":
+                print(json.dumps(events, indent=2))
+            else:
+                for i, event in enumerate(events, 1):
+                    summary = format_event_summary(event)
+                    print(f"{i}. {json.dumps(summary, indent=2)}")
+        print()
+
+    if bad_count:
+        print(f"[FAILED] {bad_count} event(s) failed validation. See the errors above.")
+
+    sys.exit(1 if failed or bad_count else 0)
 
 
 if __name__ == "__main__":
