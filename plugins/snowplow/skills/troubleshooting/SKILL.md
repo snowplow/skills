@@ -1,6 +1,6 @@
 ---
 name: troubleshooting
-description: "Diagnose pipeline issues, failed events, schema validation errors, and enrichment problems. Use when users report missing events, validation failures, or pipeline errors. Use this skill whenever events appear to be missing, dropping, or failing, even if the user only says the pipeline is broken or events stopped arriving. Triggers: failed events, bad rows, validation error, missing events, enrichment failure, debug, events not showing up, pipeline broken."
+description: "Diagnose pipeline issues, failed events, schema validation errors, and enrichment problems. Use when users report missing events, validation failures, or pipeline errors. Use this skill whenever events appear to be missing, dropping, or failing, even if the user only says the pipeline is broken or events stopped arriving. Not for moving failed events that are already in the warehouse back into the events table: use recover-failed-events instead. Triggers: failed events, bad rows, validation error, missing events, enrichment failure, debug, events not showing up, pipeline broken."
 compatibility: Requires Node.js for the mcp-remote connector and OAuth-based access to Snowplow Console.
 ---
 
@@ -19,7 +19,7 @@ Ask the user what they're experiencing. Common symptoms:
 - **Events arriving but missing expected data** — events land but fields are null or entities are missing
 - **Enrichment errors** — enrichment step is failing for some or all events
 
-If the user provides a screenshot or error message, analyze it to identify the symptom category before asking questions.
+If the user provides a screenshot or error message, analyze it to identify the symptom category before asking questions. If they paste a failed event or its error, diagnose that event directly from Phase 3: it needs no pipeline health check.
 
 Ask one question at a time. Start with: "Which pipeline is affected?" and use list_pipelines if they're not sure.
 
@@ -52,6 +52,8 @@ When failed events show classification "Validation":
    - **Unknown properties**: Event includes fields not defined in the schema (and additionalProperties is false)
    - **Schema version mismatch**: Tracker is sending events against a schema version that doesn't exist
 
+For each error message with its cause and fix, read `references/schema-validation-errors.md`, or `references/schema-resolution-errors.md` when the schema cannot be found.
+
 #### Enrichment Failures
 
 When failed events show classification "Enrichment":
@@ -63,6 +65,8 @@ When failed events show classification "Enrichment":
    - **Lookup enrichment source unavailable**: DynamoDB/S3/HTTP source is misconfigured
    - **JavaScript enrichment error**: Custom JS enrichment has a runtime error
    - **Enrichment misconfigured**: Wrong parameters or schema reference
+
+More error patterns are in `references/enrichment-errors.md`. For a payload that is not valid at all (invalid JSON, missing Snowplow fields, an oversized event), read `references/malformed-events.md`.
 
 #### Events Not Arriving
 
@@ -100,6 +104,7 @@ Once you've identified the root cause:
    - If it's a tracker issue: explain what the developer needs to change
 3. **Confirm before making changes** — never update enrichments or create schemas without user approval
 4. **Offer to navigate** to the relevant Console page so the user can see the issue themselves
+5. If schema validation failures are already loaded in the warehouse's failed events table and the user wants those events back, load the recover-failed-events skill
 
 ## Tips
 

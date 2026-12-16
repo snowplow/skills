@@ -1,6 +1,6 @@
 ---
 name: tracking-design
-description: "Design event tracking schemas, entities, and event specifications following Snowplow conventions. Use when the user wants to track new events or user actions, decide what to capture for a user action in their product, create or version schemas, name events and event specifications, or design their tracking plan. Use this skill whenever a user mentions schemas, event design, or instrumentation planning, even if they don't explicitly say \"tracking plan.\" Not for writing tracker code: use implementation-guidance instead. Triggers: schema design, tracking plan, event spec, Iglu, entities, data product, what should I track, design tracking for, event naming, schema version bump, SchemaVer."
+description: "Design event tracking schemas, entities, and event specifications following Snowplow conventions. Use when the user wants to track new events or user actions, decide what to capture for a user action in their product, create or version schemas, name events and event specifications, or design their tracking plan. Use this skill whenever a user mentions schemas, event design, or instrumentation planning, even if they don't explicitly say \"tracking plan.\" Not for writing tracker code: use implementation-guidance instead. Not for turning a product spec or business goals into tracking requirements before any design: use create-data-spec instead. Triggers: schema design, tracking plan, event spec, Iglu, entities, data product, what should I track, design tracking for, event naming, schema version bump, SchemaVer."
 compatibility: Requires Node.js for the mcp-remote connector and OAuth-based access to Snowplow Console.
 ---
 
@@ -30,7 +30,7 @@ It is important you never create schemas or event specifications without explici
 
 ### Phase 2: Intent Gathering
 
-Ask clarifying questions to understand what the customer wants to track:
+If a data spec exists, written with the create-data-spec skill or supplied by the user, take the intent from it and ask only about its gaps. Otherwise, ask clarifying questions to understand what the customer wants to track:
 
 - What user action or system event triggers this?
 - What business question does this data answer?
@@ -47,7 +47,7 @@ Apply Snowplow best practices:
   - **Event Specifications**: Verb-Noun Title Case describing the action (e.g., "Add To Cart", "User Signup", "Complete Checkout")
   - **Schemas**: snake_case for schema names (e.g., `add_to_cart`, `product`)
   - **Properties**: snake_case, and avoid redundant parent-type prefixes (e.g., use `id` not `product_id` inside a `product` entity)
-- **Schema reuse**: Always check Iglu Central and existing organization schemas before creating new ones
+- **Schema reuse**: Always check Iglu Central and existing organization schemas before creating new ones. Compare each candidate's properties with what the customer needs, and say which case applies: a full match (use the schema as it is and design only the entities and the event specification), a partial match (use the schema and add the missing data in a custom entity, rather than copying and changing the public schema), or no match (design a custom schema)
 - **Versioning**: Always create new schema versions, never edit published schemas
 - **Cardinality**: Be explicit about optional (minCardinality: 0) vs required (minCardinality: 1+) entities
 - **Property instructions**: When an event spec uses a schema with a discriminator field or shares a schema with other specs, suggest property instructions to restrict specific property values. Provide clear field-level guidance with examples for developers.
@@ -152,6 +152,8 @@ Example: A `product_action` schema with a `type` discriminator:
 - "Add To Cart" event spec → property instructions: `type` allowed values `[add_to_cart]`
 - "Remove From Cart" event spec → property instructions: `type` allowed values `[remove_from_cart]`
 - "View Product" event spec → property instructions: `type` allowed values `[view]`
+
+Property instructions must be a subtype of the schema they restrict: they can tighten a constraint but never loosen one or add a property. Before writing any, read `references/property-instructions.md` for the rules and a worked example.
 
 Property instructions also apply to entity schemas. If a `product` entity has a `category` field, different event specs can restrict which categories are valid for their context.
 
