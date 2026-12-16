@@ -42,6 +42,7 @@ It also places the call in its session: `call_position` (1 for the first call), 
 Every session with at least one tool call, rolled up from the tool calls. Calls without a session id are left out.
 
 - `organization_id`;
+- `protocol_version`, to read sessions on the stateless revision apart from the others;
 - `first_call_at`, `last_call_at`, and `duration_seconds` between them (0 for a session with one call);
 - `ct_calls`;
 - `tool_sequence`: the tools called, in order, separated by ` > `;

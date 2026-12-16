@@ -61,9 +61,9 @@ This is the one event that carries free text. The agent writes it, the tool shou
 
 ### Outcome values
 
-- `succeeded`: the tool returned a result.
+- `succeeded`: the tool returned a result that is not marked as an error.
 - `denied`: the backend the tool called refused the caller's credentials or permissions (an authentication or authorization error).
-- `failed`: the tool threw for any other reason.
+- `failed`: the tool threw, or returned a result marked as an error (`isError: true`), for any other reason.
 - `invalid_arguments`: the tool rejected the arguments the client sent, before running. This tells a client that keeps sending malformed calls apart from a tool that is broken.
 - `cancelled`: allowed by the schema for a call the caller abandoned. A server only emits it if it can tell a cancelled call apart from a failed one.
 
@@ -157,9 +157,9 @@ The server can also encode in that session id what the client announced during t
 
 Revision 2026-07-28 is stateless: there is no handshake and no session header. Each request describes itself, and the client identity, the revision and the declared capabilities arrive in the request's own metadata. `mcp_client` and `mcp_connection` are filled from that metadata. When a request carries none, the call has no connection entity and therefore no session.
 
-To still group calls, the server offers every tool an extra optional `session_id` argument, and appends a `session_id: <id>` line to every result, including failed ones. The model running in the client is expected to read that line and pass the same id back on its next call. The server strips the argument before the tool runs, so no tool ever sees it. The id is bound to the caller (it includes a short digest of the requester), so an id sent by a different caller is not accepted.
+To still group calls, the server offers every tool an extra optional `session_id` argument, and appends a `session_id: <id>` line to every result, including failed ones. The model running in the client is expected to read that line and pass the same id back on its next call. The server strips the argument before the tool runs, so no tool ever sees it. If a tool already takes an argument with that name, the tracking argument needs another name, so the tool keeps its own input. The id is bound to the caller (it includes a short digest of the requester), so an id sent by a different caller is not accepted.
 
-When a call arrives without a valid id, the server mints a new one. That is why sessions on this revision are not fully reliable: they depend on the model passing the id back every time. If it forgets once, the work is split into two sessions; if it never does, every call becomes a session of its own. Session counts and sequences on this revision are a lower bound on how connected the work really was, and they should be read separately from sessions on handshake revisions.
+When a call arrives without a valid id, the server mints a new one. That is why sessions on this revision are not fully reliable: they depend on the model passing the id back every time. If it forgets once, the work is split into two sessions; if it never does, every call becomes a session of its own. On this revision, session counts can be too high, and calls per session and sequences too short. Read them separately from sessions on handshake revisions.
 
 ## Where the design stops
 

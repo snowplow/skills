@@ -9,6 +9,7 @@ final as (
     select
         session_id,
         any_value(organization_id) as organization_id,
+        any_value(protocol_version) as protocol_version,
         min(derived_tstamp) as first_call_at,
         max(derived_tstamp) as last_call_at,
         datediff('second', min(derived_tstamp), max(derived_tstamp)) as duration_seconds,
