@@ -8,6 +8,7 @@ tool_calls as (
 final as (
     select
         session_id,
+        any_value(app_id) as app_id,
         any_value(organization_id) as organization_id,
         any_value(protocol_version) as protocol_version,
         min(derived_tstamp) as first_call_at,
