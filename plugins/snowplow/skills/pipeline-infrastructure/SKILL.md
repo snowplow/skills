@@ -1,6 +1,6 @@
 ---
 name: pipeline-infrastructure
-description: "Explore pipeline infrastructure including collector configuration, enrichment settings, pipeline metrics (throughput, latency, loaders), mini pipelines, and Micro instances. Use when users ask about their setup, endpoints, pipeline health, performance, or how their pipeline is configured. Use this skill whenever a user asks about pipeline state, throughput, or how their pipeline is wired up. Triggers: pipeline status, collector endpoint, enrichment latency, loader, throughput, CNAME, cookie policy."
+description: "Explore pipeline infrastructure including collector configuration, enrichment settings, pipeline metrics (throughput, latency, loaders), and Micro instances. Use when users ask about their setup, endpoints, pipeline health, performance, or how their pipeline is configured. Use this skill whenever a user asks about pipeline state, throughput, or how their pipeline is wired up. Triggers: pipeline status, collector endpoint, enrichment latency, loader, throughput, CNAME, cookie policy."
 compatibility: Requires Node.js for the mcp-remote connector and OAuth-based access to Snowplow Console.
 ---
 
@@ -15,7 +15,7 @@ You are helping a user understand their Snowplow pipeline infrastructure. Give c
 When a user asks about their pipeline setup, start with the big picture:
 
 1. Call list_pipelines to show all pipelines with status, labels, and collector endpoints
-2. Call list_micros and list_minis if relevant (Micros run locally or as Snowplow-hosted instances)
+2. Call list_micros if relevant (Micros run locally or as Snowplow-hosted instances)
 3. Present a clear summary of the infrastructure
 
 ### Phase 2: Pipeline Health & Metrics
@@ -104,8 +104,7 @@ After showing the infrastructure state, proactively suggest improvements:
 
 - Pipeline statuses: creating → ready → updating → deleting. Only "ready" means fully operational
 - Pipeline labels (dev/prod/staging) are organizational — they don't change pipeline behavior
-- Mini pipelines are enrichment-only — they don't have collectors or loaders
-- Minis are the older form; Micros are the current equivalent, available self-hosted for local development or as Snowplow-hosted instances
+- Micros are available self-hosted for local development or as Snowplow-hosted instances
 - Collector config changes are async (202 Accepted) — they take effect after a brief delay
 - The metrics v2 endpoint supports a `from` parameter (e.g. P-7D, P-1D, P-1M) for the time range
 - Loaders with failedEventsLoader=true load failed/bad events to a separate destination for recovery
@@ -116,7 +115,6 @@ After showing the infrastructure state, proactively suggest improvements:
 - `get_pipeline` — one pipeline's config including enrichment settings (enrichAcceptInvalid, atomicFieldsLimits)
 - `get_pipeline_metrics` — collector/enrichment/loader health and bad rows (supports `from`, e.g. `P-7D`)
 - `get_collector_config` — CNAME, cookie policy, custom paths, encryption settings
-- `list_minis` — mini pipelines (enrichment-only) and their endpoints
 - `list_micros` — Micro instances for local development and testing
 - `list_enrichments` — enrichments active on a pipeline
 - `get_failed_events_metrics` — failed event / bad row counts for deeper investigation
