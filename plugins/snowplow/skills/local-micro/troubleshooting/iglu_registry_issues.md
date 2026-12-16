@@ -54,7 +54,7 @@ Look for:
 **If schema exists but Micro can't find it:**
 - Verify URL ends with `/api`
 - Check API key has read permissions in Console
-- Restart Micro: `docker compose restart`
+- If you changed the URL or the key, recreate the container so it picks them up: `docker compose up -d` (`docker compose restart` keeps the old environment)
 
 ## Symptom 2: Connection Refused / Network Error
 
@@ -185,8 +185,12 @@ python scripts/setup_micro.py --port 9090 \
   --iglu-registry-url https://com-example.iglu.snplow.net/api \
   --create-env-file --force
 
-docker compose restart
+docker compose up -d
 ```
+
+`docker compose restart` is not enough here: it restarts the existing container with its old
+environment. `up -d` recreates the container when the Compose file or `.env` changed. Do the same
+after you change the registry key.
 
 ## Symptom 5: SSL/TLS Certificate Errors
 

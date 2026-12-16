@@ -235,6 +235,22 @@ Entity columns must be constructed with `CAST(... AS ARRAY(ROW(...)))` (contexts
 ROW(...))` (unstruct). The `ARRAY<STRUCT<...>>` / `STRUCT<...>` form in DESCRIBE output is DDL-only and
 invalid in a query. Do **not** append `AS <column_name>` here — the generator adds it.
 
+### Sibling-instance guard (contexts source only)
+
+The reconstruction above puts **one** entity in the column and the INSERT replaces the whole column. An
+event can carry several instances of the same entity with only one of them failing: the failed row then
+still holds the valid instances in `<recovery_column>`, and recovering it would drop them. So, when the
+failed table has the `<recovery_column>` column, add this predicate next to the "array length = 1"
+filter in the profiling query, the test SELECT, the INSERT and the duplicate pre-check:
+
+```sql
+      AND (<recovery_column> IS NULL OR cardinality(<recovery_column>) = 0)
+```
+
+The generator script adds it by itself when the failed-table `DESCRIBE` you give it lists the column. When the failed table doesn't have the column, no failed row holds a valid instance, and the
+predicate would only fail on the missing column: leave it out. Count the events it excludes and tell the
+user: they need a manual merge of the repaired entity with the valid ones, which this skill doesn't do.
+
 ---
 
 ## Test SELECT + type validation (Phase 4 — run and validate before the INSERT)

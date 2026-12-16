@@ -278,6 +278,24 @@ string (`'''…'''`)**, not a plain `"…"`: a long single-line `"…"` literal 
 tolerates newlines. Its single quotes (`'1-0-0'`) still need no escaping inside `'''…'''`; just keep the
 expression itself free of `'''` (it uses dot navigation and unquoted casts, so it will be).
 
+### Sibling-instance guard (contexts source only)
+
+The reconstruction above puts **one** entity in the column and the INSERT replaces the whole column. An
+event can carry several instances of the same entity with only one of them failing: the failed row then
+still holds the valid instances in `<recovery_column>`, and recovering it would drop them. So, when the
+failed table has the `<recovery_column>` column, add this predicate next to the "array length = 1"
+filter in the profiling query, the test SELECT, the INSERT and the duplicate pre-check:
+
+```sql
+      AND (<recovery_column> IS NULL OR ARRAY_LENGTH(<recovery_column>) = 0)
+```
+
+Add it to the `WHERE` of the INSERT the generator query builds, too. When the failed table doesn't have the column, no failed row holds a valid instance, and the
+predicate would only fail on the missing column: leave it out. Count the events it excludes and tell the
+user: they need a manual merge of the repaired entity with the valid ones, which this skill doesn't do.
+
+---
+
 ## Test SELECT (Phase 4 — run and validate before the INSERT)
 
 Emit this so the user can prove the reconstructed column is correct before any INSERT is generated.

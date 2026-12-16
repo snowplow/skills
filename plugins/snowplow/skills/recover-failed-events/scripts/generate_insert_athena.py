@@ -147,6 +147,14 @@ def make_insert(good_columns, failed_col_names, cfg, recovery_expr):
             f" = '{source_safe}'\n"
         )
 
+    # The INSERT replaces the whole recovery column with the one repaired entity. A failed
+    # row that already holds valid instances of that entity would lose them, so skip it.
+    sibling_guard = ""
+    if recovery_col.startswith("contexts_") and recovery_col in failed_col_names:
+        sibling_guard = (
+            f"      AND ({recovery_col} IS NULL OR cardinality({recovery_col}) = 0)\n"
+        )
+
     # Scope the unnested failure entries to the schema (and source) being recovered,
     # so an event with a multi-entry failure array doesn't fan out into duplicate
     # event_id rows built from another entry's payload.
@@ -160,6 +168,7 @@ def make_insert(good_columns, failed_col_names, cfg, recovery_expr):
         + f"    WHERE {time_filter(cfg)}\n"
         + f"      AND app_id = '{app_id_safe}'\n"
         + "      AND cardinality(contexts_com_snowplowanalytics_snowplow_failure_1) = 1\n"
+        + sibling_guard
         + "      AND any_match(contexts_com_snowplowanalytics_snowplow_failure_1,\n"
         + f"                    x -> x.schema = '{schema_safe}')\n"
         + "),\n"

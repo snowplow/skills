@@ -118,6 +118,13 @@ query of this run, such as the row count the gate compares. Tell the user how ma
 events were left out and that this skill does not recover them: all their failures would have to be
 repaired in one INSERT.
 
+**Never overwrite valid instances of the same entity.** A run rebuilds the recovery column with the one
+repaired entity. When an event carries several instances of that entity and only one failed, the failed
+row still holds the valid ones in that column, and recovering the row would drop them. If the failed
+table has the recovery column, add the pack's *sibling-instance guard* to every query from profiling
+on (the two bundled generators add it themselves). Report the events it excludes: they need a manual
+merge, which this skill doesn't do.
+
 Then run the **row-level drill-in** to form a fix hypothesis — including whether this is a
 `ResolutionError` (Iglu couldn't resolve the schema) rather than a `ValidationError` (data didn't
 conform). Read the `source` sub-field (contexts vs unstruct) from *inside* the `errors` element, using

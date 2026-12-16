@@ -257,6 +257,24 @@ fallback), it is placed inside a **single-quoted** string literal, so **backslas
 quote** inside the expression (`'1-0-0'` → `\'1-0-0\'`, `'$.user_id'` → `\'$.user_id\'`). Spark has no
 `''` escape — a doubled quote coalesces and the quote disappears.
 
+### Sibling-instance guard (contexts source only)
+
+The reconstruction above puts **one** entity in the column and the INSERT replaces the whole column. An
+event can carry several instances of the same entity with only one of them failing: the failed row then
+still holds the valid instances in `<recovery_column>`, and recovering it would drop them. So, when the
+failed table has the `<recovery_column>` column, add this predicate next to the "array length = 1"
+filter in the profiling query, the test SELECT, the INSERT and the duplicate pre-check:
+
+```sql
+      AND (<recovery_column> IS NULL OR size(<recovery_column>) = 0)
+```
+
+The local generator script adds it by itself when the failed-table column list you give it has the column; add it by hand to the fallback generator query. When the failed table doesn't have the column, no failed row holds a valid instance, and the
+predicate would only fail on the missing column: leave it out. Count the events it excludes and tell the
+user: they need a manual merge of the repaired entity with the valid ones, which this skill doesn't do.
+
+---
+
 ## Test SELECT (Phase 4 — run and validate before the INSERT)
 
 Emit this so the user can prove the reconstructed column is correct before any INSERT is generated.
@@ -322,7 +340,8 @@ These return plain `column_name, full_data_type` in ordinal order — no quotes 
 lossless. Run **once against the good table, once against the failed table**. Any of Databricks' copy
 formats works — **plain text, CSV, or markdown**: the script auto-detects the delimiter (tab, comma
 with quoted types, or `|` table) and skips the header/separator row, so you don't have to pick one. If
-a paste can't be parsed it errors with `no columns parsed` rather than dropping rows silently.
+a paste can't be parsed, or one of its rows isn't a column name and a type, it stops with an error
+rather than dropping rows silently.
 
 ```sql
 -- GOOD table columns

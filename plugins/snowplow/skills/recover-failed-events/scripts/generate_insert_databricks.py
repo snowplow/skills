@@ -68,6 +68,24 @@ import sys
 FAILURE_COL = "contexts_com_snowplowanalytics_snowplow_failure_1"
 
 
+def has_separator_comma(line):
+    """True if the line has a comma outside quotes, parentheses and angle brackets."""
+    depth = 0
+    quoted = False
+    for ch in line:
+        if ch == '"':
+            quoted = not quoted
+        elif quoted:
+            continue
+        elif ch in "(<":
+            depth += 1
+        elif ch in ")>":
+            depth -= 1
+        elif ch == "," and depth <= 0:
+            return True
+    return False
+
+
 def parse_columns(output):
     """Parse a two-column (column_name, full_data_type) paste, preserving order.
 
@@ -83,43 +101,52 @@ def parse_columns(output):
         return []
 
     # Detect the delimiter from the first non-empty line: prefer tab, then comma,
-    # then pipe; fall back to whitespace.
+    # then pipe; fall back to whitespace. A comma inside a type, as in
+    # `amount decimal(18,2)`, is not a delimiter.
     head = raw[0]
     if "\t" in head:
         delim = "\t"
-    elif "," in head:
+    elif has_separator_comma(head):
         delim = ","
     elif "|" in head:
         delim = "|"
     else:
         delim = None
 
-    def keep(name, dtype):
-        if name.lower() == "column_name" or set(name) <= set("-:| "):
-            return  # header row or markdown separator
-        columns.append((name, dtype))
+    def is_rule(line):
+        return set(line.strip()) <= set("-+:| ")  # markdown separator or table border
 
     columns = []
-    overflow = 0
-    if delim in ("\t", ",", "|"):
+    malformed = []
+    if delim is not None:
         # csv.reader handles quoted types that themselves contain the delimiter.
-        for row in csv.reader(raw, delimiter=delim):
+        for line, row in zip(raw, csv.reader(raw, delimiter=delim)):
+            if is_rule(line):
+                continue
             cells = [c.strip() for c in row if c.strip() != ""]
-            if len(cells) > 2:
-                overflow += 1  # a type containing the delimiter wasn't quoted -> truncated
-            if len(cells) >= 2:
-                keep(cells[0], cells[1])
+            if len(cells) != 2:
+                malformed.append(line)
+            elif cells[0].lower() != "column_name":
+                columns.append((cells[0], cells[1]))
     else:
         for line in raw:
+            if is_rule(line):
+                continue
             parts = line.strip().split(None, 1)  # split name from type on first ws
-            if len(parts) >= 2:
-                keep(parts[0].strip(), parts[1].strip())
-    if overflow:
-        sys.stderr.write(
-            "WARNING: %d row(s) split into more than two %s-delimited fields; only the first two "
-            "were kept, so a type containing the delimiter (e.g. an unquoted 'array<struct<a,b>>') was "
-            "truncated. Re-paste with such types quoted, or copy the query result as CSV/tab.\n"
-            % (overflow, "tab" if delim == "\t" else delim)
+            if len(parts) != 2:
+                malformed.append(line)
+            elif parts[0].lower() != "column_name":
+                columns.append((parts[0].strip(), parts[1].strip()))
+    if malformed:
+        # The INSERT is positional, so a skipped or truncated column would shift or
+        # break every column after it. Stop instead.
+        sys.exit(
+            "ERROR: %d row(s) are not a column name and a type separated by %s, for example:\n  %s\n"
+            "A type that contains the separator (such as 'array<struct<a:string,b:bigint>>' in "
+            "comma-separated output) must be quoted. Re-paste the query result as CSV or "
+            "tab-separated text."
+            % (len(malformed), {"\t": "a tab", ",": "a comma", "|": "a pipe", None: "whitespace"}[delim],
+               malformed[0])
         )
     return columns
 
@@ -184,6 +211,12 @@ def make_insert(good_columns, failed_col_names, cfg, recovery_expr):
             % cfg["FAILURE_SOURCE"].replace("'", "\\'")
         )
 
+    # The INSERT replaces the whole recovery column with the one repaired entity. A failed
+    # row that already holds valid instances of that entity would lose them, so skip it.
+    sibling_guard = ""
+    if recovery_col.startswith("contexts_") and recovery_col in failed_col_names:
+        sibling_guard = "      AND (%s IS NULL OR size(%s) = 0)\n" % (recovery_col, recovery_col)
+
     # prep EXPLODEs the failure array and keeps the element whose schema matches the one
     # being recovered (aliased f). One event can fail on several entities at once; reading
     # [0] would drop events whose target failure isn't first. The target schema appears
@@ -197,6 +230,7 @@ def make_insert(good_columns, failed_col_names, cfg, recovery_expr):
         + "    WHERE %s\n" % time_filter(cfg)
         + "      AND app_id = '%s'\n" % app_id_safe
         + "      AND size(contexts_com_snowplowanalytics_snowplow_failure_1) = 1\n"
+        + sibling_guard
         + "      AND f.schema = '%s'\n" % schema_safe
         + source_predicate
         + ")\n"
