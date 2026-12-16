@@ -1,0 +1,17 @@
+apiVersion: v1
+resourceType: data-structure
+meta:
+  hidden: false
+  schemaType: event
+  customData: {}
+data:
+  $schema: http://iglucentral.com/schemas/com.snowplowanalytics.self-desc/schema/jsonschema/1-0-0#
+  self:
+    vendor: "{{VENDOR}}"
+    name: client_connected
+    format: jsonschema
+    version: 1-0-0
+  type: object
+  description: An MCP client finished the handshake and opened a connection
+  properties: {}
+  additionalProperties: false

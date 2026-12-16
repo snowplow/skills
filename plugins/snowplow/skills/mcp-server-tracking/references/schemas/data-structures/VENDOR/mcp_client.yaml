@@ -1,0 +1,34 @@
+apiVersion: v1
+resourceType: data-structure
+meta:
+  hidden: false
+  schemaType: entity
+  customData: {}
+data:
+  $schema: http://iglucentral.com/schemas/com.snowplowanalytics.self-desc/schema/jsonschema/1-0-0#
+  self:
+    vendor: "{{VENDOR}}"
+    name: mcp_client
+    format: jsonschema
+    version: 1-0-0
+  type: object
+  description: The client application driving the MCP server, as it announced itself when it connected or on the request itself
+  properties:
+    name:
+      type: string
+      description: The client application name, such as the harness or editor the person is working in
+    version:
+      type: string
+      description: The client application version
+    declared_protocol_version:
+      type: string
+      description: The highest MCP revision the client declared it supports, which can differ from the revision the connection runs on
+      maxLength: 16
+    extensions:
+      type: array
+      description: The ids of the MCP extensions the client declared among its capabilities
+      items:
+        type: string
+  required:
+    - name
+  additionalProperties: false

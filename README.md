@@ -100,6 +100,7 @@ The `snowplow` MCP server connects to `https://console.snowplowanalytics.com/api
 | [`signals`](plugins/snowplow/skills/signals/SKILL.md) | Manages Signals attribute keys, attribute groups, services, interventions, and Agentic Context, and publishes them |
 | [`signals-setup`](plugins/snowplow/skills/signals-setup/SKILL.md) | Sets Signals up in your project: adds tracking, creates and publishes an attribute group and a service, and wires your app to fetch the values |
 | [`existing-analytics`](plugins/snowplow/skills/existing-analytics/SKILL.md) | Sends the events you already track with Segment, RudderStack, GA4 or GTM, Amplitude, Adobe, or PostHog to Snowplow with a tested adapter, without retagging, so they load into your warehouse or lake and Signals can use them |
+| [`mcp-server-tracking`](plugins/snowplow/skills/mcp-server-tracking/SKILL.md) | Gives an example tracking design and data model for tracking the usage of your own MCP server: one event per tool call, one per client connection, the entities they carry, and SQL that turns the events into tool calls and sessions. `tracking-design` creates the definitions and `implementation-guidance` instruments the server |
 
 ## Get help
 

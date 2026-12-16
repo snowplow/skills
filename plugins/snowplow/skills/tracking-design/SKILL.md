@@ -1,6 +1,6 @@
 ---
 name: tracking-design
-description: "Design event tracking schemas, entities, and event specifications following Snowplow conventions. Use when the user wants to track new events or user actions, decide what to capture for a user action in their product, create or version schemas, name events and event specifications, or design their tracking plan. Use this skill whenever a user mentions schemas, event design, or instrumentation planning, even if they don't explicitly say \"tracking plan.\" Not for writing tracker code: use implementation-guidance instead. Triggers: schema design, tracking plan, event spec, Iglu, entities, data product, what should I track, design tracking for, event naming, schema version bump, SchemaVer."
+description: "Design event tracking schemas, entities, and event specifications following Snowplow conventions. Use when the user wants to track new events or user actions, decide what to capture for a user action in their product, create or version schemas, name events and event specifications, or design their tracking plan. Use this skill whenever a user mentions schemas, event design, or instrumentation planning, even if they don't explicitly say \"tracking plan.\" Not for writing tracker code: use implementation-guidance instead. To track the user's own MCP server, this skill loads mcp-server-tracking for an example design. Triggers: schema design, tracking plan, event spec, Iglu, entities, data product, what should I track, design tracking for, event naming, schema version bump, SchemaVer."
 compatibility: Requires Node.js for the mcp-remote connector and OAuth-based access to Snowplow Console.
 ---
 
@@ -27,6 +27,7 @@ It is important you never create schemas or event specifications without explici
 - If the user references a Console data-structure URL (`/data-structures/<hash>`), resolve it with get_data_structure_by_hash to identify which schema they mean.
 - Search Iglu Central for relevant public schemas for common use cases
 - Decide whether the definitions are managed from Console or as code (see **Two Ways to Manage Tracking** below) before you create anything
+- If the user is tracking the usage of their own MCP server, load the mcp-server-tracking skill: it has an example design to adapt, and this workflow creates the definitions from it
 
 ### Phase 2: Intent Gathering
 

@@ -1,0 +1,97 @@
+apiVersion: v1
+resourceType: data-product
+resourceName: "{{DATA_PRODUCT_UUID}}"
+data:
+  name: "{{DATA_PRODUCT_NAME}}"
+  domain: "{{DOMAIN}}"
+  owner: "{{OWNER_EMAIL}}"
+  description: Captures every tool invocation served by the remote MCP server, with who called it, from which client, and what it did.
+  sourceApplications:
+    - $ref: ./source-apps/source-application.yaml
+  eventSpecifications:
+    - resourceName: "{{CLIENT_CONNECTED_SPEC_UUID}}"
+      name: Client Connected
+      version: 0
+      description: An MCP client finished the handshake, before it has asked for anything
+      event:
+        source: iglu:{{VENDOR}}/client_connected/jsonschema/1-0-0
+      entities:
+        tracked:
+          - source: iglu:{{VENDOR}}/organization/jsonschema/1-0-0
+            minCardinality: 1
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/requester/jsonschema/1-0-0
+            minCardinality: 1
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/mcp_client/jsonschema/1-0-0
+            minCardinality: 0
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/mcp_connection/jsonschema/1-0-0
+            minCardinality: 0
+            maxCardinality: 1
+        enriched: []
+      triggers:
+        - id: "{{CLIENT_CONNECTED_TRIGGER_UUID}}"
+          description: Fired when an MCP client completes the protocol handshake
+          appIds:
+            - "{{APP_ID_PRODUCTION}}"
+            - "{{APP_ID_STAGING}}"
+    - resourceName: "{{TOOL_CALLED_SPEC_UUID}}"
+      name: Tool Called
+      version: 0
+      description: A tool ran on the MCP server and returned, successfully or with an error
+      event:
+        source: iglu:{{VENDOR}}/tool_called/jsonschema/1-0-0
+      entities:
+        tracked:
+          - source: iglu:{{VENDOR}}/organization/jsonschema/1-0-0
+            minCardinality: 1
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/requester/jsonschema/1-0-0
+            minCardinality: 1
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/mcp_client/jsonschema/1-0-0
+            minCardinality: 0
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/mcp_connection/jsonschema/1-0-0
+            minCardinality: 0
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/tool/jsonschema/1-0-0
+            minCardinality: 1
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/resource/jsonschema/1-0-0
+            minCardinality: 1
+        enriched: []
+      triggers:
+        - id: "{{TOOL_CALLED_TRIGGER_UUID}}"
+          description: Fired when a tool invocation completes on the MCP server
+          appIds:
+            - "{{APP_ID_PRODUCTION}}"
+            - "{{APP_ID_STAGING}}"
+    - resourceName: "{{FEEDBACK_SENT_SPEC_UUID}}"
+      name: Feedback Sent
+      version: 0
+      description: The agent driving an MCP client reported a problem with the server or its tools, or passed on what the user asked it to
+      event:
+        source: iglu:{{VENDOR}}/feedback_sent/jsonschema/1-0-0
+      entities:
+        tracked:
+          - source: iglu:{{VENDOR}}/organization/jsonschema/1-0-0
+            minCardinality: 1
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/requester/jsonschema/1-0-0
+            minCardinality: 0
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/mcp_client/jsonschema/1-0-0
+            minCardinality: 0
+            maxCardinality: 1
+          - source: iglu:{{VENDOR}}/mcp_connection/jsonschema/1-0-0
+            minCardinality: 0
+            maxCardinality: 1
+        enriched: []
+      triggers:
+        - id: "{{FEEDBACK_SENT_TRIGGER_UUID}}"
+          description: Fired when the send_feedback tool runs on the MCP server
+          appIds:
+            - "{{APP_ID_PRODUCTION}}"
+            - "{{APP_ID_STAGING}}"
