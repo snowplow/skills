@@ -76,6 +76,26 @@ jobs:
           uvx check-jsonschema==0.40.0 --schemafile "$SCHEMA_URL" server.json || status=1
           exit "$status"
 
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: ${{ !cancelled() }}
+
+      # Adds the registry's own rules, such as name and namespace, that the JSON schema
+      # doesn't cover. Calls the live registry, so a registry outage fails it.
+      - name: server.json passes mcp-publisher validate
+        if: ${{ !cancelled() }}
+        run: |
+          .github/scripts/install-mcp-publisher.sh "$RUNNER_TEMP/bin"
+          "$RUNNER_TEMP/bin/mcp-publisher" validate server.json
+
+      # The script explains the check. The pull request checkout is shallow, so fetch the base first.
+      - name: server.json version isn't published yet
+        if: ${{ !cancelled() }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          .github/scripts/check-server-version.sh FETCH_HEAD
+
       # No --strict: the marketplace warns that the plugin has no version, which is deliberate.
       # Claude Code is pinned so a new release can't change the rules under unrelated PRs.
       - name: Claude Code plugin and marketplace validate
@@ -100,12 +120,12 @@ jobs:
           npx --yes plugins@1.3.9 discover . | tee discover.log
           grep -q 'Found 1 local plugin' discover.log
 
-      - name: Links in README.md and DEVELOPMENT.md resolve
+      - name: Links in the READMEs and DEVELOPMENT.md resolve
         if: ${{ !cancelled() }}
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           lycheeVersion: v0.24.2
-          args: --no-progress --max-retries 3 README.md DEVELOPMENT.md
+          args: --no-progress --max-retries 3 README.md DEVELOPMENT.md plugins/snowplow/README.md
           fail: true
 
       - name: Workflow files pass actionlint

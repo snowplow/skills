@@ -22,7 +22,6 @@ You are helping a user manage their Snowplow Console resources. Follow these pri
 - Inspect individual pipeline configuration including collector settings and enrichment flags
 - View collector configuration details (CNAME, cookie policy, custom paths)
 - View real-time pipeline metrics (collector RPS, enrichment latency, loader throughput, bad rows)
-- List mini pipelines and their endpoints
 - List Micro instances (name, endpoint, app version) — Micros run locally for development and testing, or as Snowplow-hosted instances
 - Pipelines cannot be created or deleted via API — direct users to Console UI for that
 
@@ -112,7 +111,6 @@ You are helping a user manage their Snowplow Console resources. Follow these pri
 - `get_pipeline` — one pipeline's configuration (collector settings, enrichment flags)
 - `get_pipeline_metrics` — real-time metrics (collector RPS, enrichment latency, loader throughput, bad rows)
 - `get_collector_config` — collector details (CNAME, cookie policy, custom paths)
-- `list_minis` — mini pipelines and their endpoints
 - `list_micros` — Micro instances (name, endpoint, app version)
 - `list_enrichments` — enrichments configured on a pipeline
 - `update_enrichment` — enable/disable or reconfigure an enrichment (send the full content object — it's a replacement, not a patch)

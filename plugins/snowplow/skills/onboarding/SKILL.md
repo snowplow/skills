@@ -16,7 +16,7 @@ description: >
 
 Walk a developer from "I know nothing about Snowplow" to a first query over their own events. The main goal is to show the value of Snowplow, and demonstrate how easy it's to implement with the help of agents.
 
-Assumptions: the Snowplow MCP bundled with this plugin is connected and the user is an admin of the organization. If the MCP or the skills are missing, `npx plugins add snowplow/skills` installs both. The machine has git, Node.js 18 or newer with npm and npx, and a browser for one login. Any platform with a Snowplow tracker is in scope. Snowtype generates typed code for ten of them, the rest call the tracker directly.
+Assumptions: the Snowplow MCP bundled with this plugin is connected and the user is an admin of the organization. If the MCP or the skills are missing, `npx plugins add snowplow/skills` installs both. The machine has git, Node.js 24.15 or newer with npm and npx, and a browser for one login. Any platform with a Snowplow tracker is in scope. Snowtype generates typed code for ten of them, the rest call the tracker directly.
 
 ## Start
 

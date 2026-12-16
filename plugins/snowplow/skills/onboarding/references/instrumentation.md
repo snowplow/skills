@@ -49,7 +49,7 @@ Collector hosts: Micro `https://<id>.apps.snowplowanalytics.com`, pipeline `<nam
 
 ## Snowtype
 
-Node 18 or newer. Write `snowtype.config.json` at the app root with this content, replacing the placeholders with the organization id from `get_organization`, the tracker and language from the platform table and the tracking plan id from Stage 3:
+Node.js 24.15 or newer. Write `snowtype.config.json` at the app root with this content, replacing the placeholders with the organization id from `get_organization`, the tracker and language from the platform table and the tracking plan id from Stage 3:
 
 ```json
 {

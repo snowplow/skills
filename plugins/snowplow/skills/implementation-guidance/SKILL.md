@@ -41,7 +41,7 @@ Snowplow tracking implementation follows this lifecycle. Walk the user through e
    - Server-side: read `references/server-side-trackers.md` before writing any code. It covers how to join server events to the browser session, when to flush, and the pitfalls of the Node.js, Python, and Java trackers.
 
 5. Whichever way the code is produced, make sure it includes:
-   - Tracker initialisation pointing at their **Micro endpoint** for testing or **Mini endpoint** if they don't have a Micro instance (see Stage 2)
+   - Tracker initialisation pointing at their **Micro endpoint** for testing (see Stage 2)
    - Self-describing event with the correct Iglu URI and schema version
    - All required entity contexts with correct Iglu URIs
    - Correct field names and types matching the schema

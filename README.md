@@ -15,7 +15,7 @@ For a guided first session, see [Snowplow quickstart with your coding agent](htt
 You need:
 
 - **A Snowplow account.** [Sign up](https://snowplow.io/trial) for the Snowplow free trial, or for the [Signals free tier](https://signals.snowplow.io/start). Either one is ready within minutes, with no credit card and no infrastructure to run. If you already use Snowplow, log in with your existing Console account.
-- **Node.js 18 or later**, which runs the installer and the MCP connector (`mcp-remote`) through `npx`. To install it, follow [Download Node.js](https://nodejs.org/en/download) on the official Node.js site.
+- **Node.js 24.15 or later**, which runs the installer, the MCP connector (`mcp-remote`) and Snowtype through `npx`. To install it, follow [Download Node.js](https://nodejs.org/en/download) on the official Node.js site.
 - **A coding agent**, such as Claude Code, Cursor, or Codex.
 
 ## Install
@@ -99,7 +99,7 @@ The `snowplow` MCP server connects to `https://console.snowplowanalytics.com/api
 | [`troubleshooting`](plugins/snowplow/skills/troubleshooting/SKILL.md) | Diagnoses missing events, failed events, schema validation errors, and enrichment failures, from the pipeline or from an error you paste, and suggests a fix |
 | [`recover-failed-events`](plugins/snowplow/skills/recover-failed-events/SKILL.md) | Moves events that failed schema validation from the failed events table back into the events table, with recovery SQL that you check at each step, for Athena, BigQuery, Databricks, and Snowflake |
 | [`query-snowplow-data`](plugins/snowplow/skills/query-snowplow-data/SKILL.md) | Writes and reviews SQL on the events table for Snowflake, BigQuery, Databricks, and Redshift: entity columns, duplicates, bots, timestamps, users and sessions |
-| [`pipeline-infrastructure`](plugins/snowplow/skills/pipeline-infrastructure/SKILL.md) | Inspects pipelines, collector configuration, enrichments, and health metrics, plus mini pipelines and Micro instances, without changing anything |
+| [`pipeline-infrastructure`](plugins/snowplow/skills/pipeline-infrastructure/SKILL.md) | Inspects pipelines, collector configuration, enrichments, and health metrics, plus Micro instances, without changing anything |
 | [`console-operations`](plugins/snowplow/skills/console-operations/SKILL.md) | Creates, updates, or deletes Console resources: enrichment configuration, data quality alerts, source applications, and tracking plans |
 | [`signals`](plugins/snowplow/skills/signals/SKILL.md) | Manages Signals attribute keys, attribute groups, services, interventions, and Agentic Context, and publishes them |
 | [`signals-setup`](plugins/snowplow/skills/signals-setup/SKILL.md) | Sets Signals up in your project: adds tracking, creates and publishes an attribute group and a service, and wires your app to fetch the values |
