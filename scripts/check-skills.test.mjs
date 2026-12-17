@@ -102,6 +102,16 @@ test("a skill the onboarding skill does not name is reported", () => {
   assert.deepEqual(named.errors, []);
 });
 
+test("an onboarding folder without SKILL.md is reported, not thrown", () => {
+  const root = repo({
+    "README.md": `${readme}[o](plugins/p/skills/onboarding/SKILL.md)\n`,
+    "plugins/p/skills/alpha/SKILL.md": skill({ name: "alpha", description: "A. Triggers: one." }),
+    "plugins/p/skills/beta/SKILL.md": skill({ name: "beta", description: "B. Triggers: two." }),
+    "plugins/p/skills/onboarding/references/a.md": "notes\n",
+  });
+  assert.deepEqual(checkAll(root).errors, ["onboarding: SKILL.md is missing"]);
+});
+
 test("checkSkill reports each frontmatter and path problem", () => {
   const root = repo({
     "skills/alpha/SKILL.md": skill({ name: "other", description: "No trigger list" }) + "Run scripts/missing.py.\n",

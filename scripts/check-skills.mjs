@@ -128,8 +128,9 @@ export function checkAll(root) {
   for (const name of knownNames) {
     if (!readme.includes(`skills/${name}/SKILL.md`)) errors.push(`${name}: not in the README skills table`);
   }
-  if (knownNames.has("onboarding")) {
-    const onboarding = readFileSync(join(skillDirs[names.indexOf("onboarding")], "SKILL.md"), "utf8");
+  const onboardingFile = knownNames.has("onboarding") ? join(skillDirs[names.indexOf("onboarding")], "SKILL.md") : null;
+  if (onboardingFile !== null && existsSync(onboardingFile)) {
+    const onboarding = readFileSync(onboardingFile, "utf8");
     for (const name of knownNames) {
       if (name !== "onboarding" && !onboarding.includes(`\`${name}\``)) {
         errors.push(`onboarding: does not name the ${name} skill`);
