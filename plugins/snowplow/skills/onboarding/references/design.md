@@ -4,6 +4,8 @@ Decide the entities and events from the target app found in Stage 1, and write t
 
 Existing app: pick the first thing to measure from the code, in this order: the commitment action (checkout, subscribe, sign up, create or publish), else the main form submit or write endpoint, else the most prominent call to action or the most used handler. The objects that action involves are the entities.
 
+Data spec: when the repository already holds a data spec or a product spec with the KPIs to measure, take the action and its objects from it instead, as the `tracking-design` skill describes. Do not write one: that is the `create-data-spec` skill, for a user who wants the measurement agreed first.
+
 Demo shop from Stage 1b: the design is fixed, a `product` entity with `id`, `name`, `price`, `currency`, an `order` entity with `id`, `total` and `currency`, an `add_to_cart` event carrying the product, and a `checkout_completed` event carrying the order and the cart's products. Neither event has properties.
 
 Design:

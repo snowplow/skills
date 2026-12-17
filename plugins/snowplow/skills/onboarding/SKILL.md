@@ -28,7 +28,7 @@ Offer the guided setup, start it only if the user says yes.
 ## Rules
 
 1. Decide, do not ask. After the start question, trial or existing customer, pipeline, Micro, target app, vendor, what to track and how to design it all come from the MCP and the repo. State each decision in one line as you go and list them in the final summary, so the user can redirect. Wait for the user only where the agent cannot act or the choice is theirs: the existing analytics question in Stage 1 when the app already sends events to another analytics tool, the browser login in Stage 4, the app actions in Stage 5 when the agent cannot drive the app, the warehouse connection in Stage 6 when the user loads into their own warehouse, and the acceptance of the design before Promote for an existing customer. Show the design and wait only when the user explicitly asked to review before changes. When a tool needs a value that does not change the result, such as a name or an owner, make one up and move on.
-2. Stop early when nothing downstream can work: the MCP is not authenticated, no pipeline is `ready`, or `list_micros` is empty. Say what to do and end.
+2. Stop early when nothing downstream can work: the MCP is not authenticated, no pipeline is `ready`, or `list_micros` is empty. Say what to do and end. When only the Micro is missing, the `local-micro` skill can run one on the user's machine.
 3. Credentials stay in a gitignored `.env` and never reach the model: do not ask for them, read them or print them. The only exception is the Neon database the agent creates in Stage 6.
 4. Every path in this skill is relative to the project root, which Stage 1 sets. After each stage, update `docs/snowplow-onboarding.md` (template at the end). On entry, look for it in `docs/`, then in `snowplow-demo/docs/`: the directory that holds it is the project root. Resume from the first stage that is not done; a `TODO` stage is not done.
 5. Tool names below are Snowplow MCP tools.
@@ -90,7 +90,26 @@ Tell a story the user can follow by trying it, not a report of what was done. Pl
 4. The insight: the question, the answer, and the query behind it, so they can run it themselves.
 5. Why they can trust it: the data is typed and validated when it is sent, not cleaned up later.
 
-After the story, keep the rest short: the decisions the user may want to change, what went wrong, and the next steps. The next steps are the `TODO` rows of the progress file, if any, and the ones `references/destination.md` lists for the free Postgres database.
+After the story, keep the rest short: the decisions the user may want to change, what went wrong, and the next steps. The next steps are the `TODO` rows of the progress file, if any, the ones `references/destination.md` lists for the free Postgres database, and up to three skills from Other skills below that fit what the user saw, each named with the request that starts it.
+
+## Other skills
+
+The onboarding hands over to these skills, and names them when the user asks what the agent can do with Snowplow. Each one starts from a request in the user's own words, so give the user an example request, not the skill name alone.
+
+| Skill | Use it for | Where the onboarding hands over |
+|---|---|---|
+| `existing-analytics` | Sending the events another analytics tool already tracks to Snowplow, without retagging | Stage 1, when the app already tracks with another tool and the user chooses to reuse those events |
+| `create-data-spec` | Turning a product spec, PRD or business goals into a data spec: KPIs, events, entities and identity | Stage 2, when the user wants the measurement agreed before any schema is designed |
+| `tracking-design` | Designing and versioning schemas, entities, event specifications and tracking plans, including reusing Iglu Central schemas and designing from an existing data spec | Stages 2 and 3, for anything beyond the first design, and when the tracking definitions are managed as code |
+| `implementation-guidance` | Writing tracker code or generating it with Snowtype, including server-side trackers and an app with no tracker yet, then testing it with a Micro in Console | Stage 4, for more events, another platform or a server-side tracker |
+| `local-micro` | Running Micro on the user's machine with Docker, to test schemas that are not published yet | Stage 5, when the organization has no Micro in Console |
+| `troubleshooting` | Finding why events fail or go missing, including diagnosing a failed event the user pastes | Stage 5, when bad events remain after one round of fixes, and any time later |
+| `recover-failed-events` | Moving failed events that are already in the warehouse back into the events table | After Stage 6, when failed events were loaded and the user wants them back |
+| `query-snowplow-data` | Writing SQL on the events table in Snowflake, BigQuery, Databricks or Redshift: unnesting entities, deduplicating, filtering bots, handling sessions | Stage 7, on Redshift and for questions beyond the generated view |
+| `pipeline-infrastructure` | Reading the pipeline setup: collector, enrichments, throughput, loaders and Micro instances | Any stage, to inspect the pipeline without changing it |
+| `console-operations` | Changing Console resources: enrichments, data quality alerts, source applications and tracking plans | After the onboarding, for example an email or Slack alert on failed events |
+| `signals-setup` | Adding Snowplow Signals to the user's app for real-time attributes and personalization | After the onboarding, when the organization has Signals |
+| `signals` | Managing existing Signals attribute groups, services, interventions and Agentic Context | After `signals-setup` |
 
 ## Progress file
 

@@ -89,6 +89,19 @@ test("a skill missing from the README is reported", () => {
   assert.deepEqual(checkAll(root).errors, ["beta: not in the README skills table"]);
 });
 
+test("a skill the onboarding skill does not name is reported", () => {
+  const files = {
+    "README.md": `${readme}[o](plugins/p/skills/onboarding/SKILL.md)\n`,
+    "plugins/p/skills/alpha/SKILL.md": skill({ name: "alpha", description: "A. Triggers: one." }),
+    "plugins/p/skills/beta/SKILL.md": skill({ name: "beta", description: "B. Triggers: two." }),
+  };
+  const onboarding = skill({ name: "onboarding", description: "O. Triggers: start." });
+  const missing = checkAll(repo({ ...files, "plugins/p/skills/onboarding/SKILL.md": `${onboarding}Use \`alpha\`, then beta.\n` }));
+  assert.deepEqual(missing.errors, ["onboarding: does not name the beta skill"]);
+  const named = checkAll(repo({ ...files, "plugins/p/skills/onboarding/SKILL.md": `${onboarding}Use \`alpha\` and \`beta\`.\n` }));
+  assert.deepEqual(named.errors, []);
+});
+
 test("checkSkill reports each frontmatter and path problem", () => {
   const root = repo({
     "skills/alpha/SKILL.md": skill({ name: "other", description: "No trigger list" }) + "Run scripts/missing.py.\n",

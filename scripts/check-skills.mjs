@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks every skill under plugins/*/skills: frontmatter, unique names and trigger
-// phrases, and that the files a skill refers to exist. Run from the repository root:
+// phrases, that the files a skill refers to exist, and that the onboarding skill names
+// every other skill. Run from the repository root:
 //   node scripts/check-skills.mjs
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -126,6 +127,14 @@ export function checkAll(root) {
   const readme = readFileSync(join(root, "README.md"), "utf8");
   for (const name of knownNames) {
     if (!readme.includes(`skills/${name}/SKILL.md`)) errors.push(`${name}: not in the README skills table`);
+  }
+  if (knownNames.has("onboarding")) {
+    const onboarding = readFileSync(join(skillDirs[names.indexOf("onboarding")], "SKILL.md"), "utf8");
+    for (const name of knownNames) {
+      if (name !== "onboarding" && !onboarding.includes(`\`${name}\``)) {
+        errors.push(`onboarding: does not name the ${name} skill`);
+      }
+    }
   }
   return { skills: results.length, errors };
 }
