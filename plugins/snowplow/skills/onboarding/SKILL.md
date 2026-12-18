@@ -41,9 +41,9 @@ Trial and existing customer differ in one step, Promote in `references/console-s
 |---|---|---|---|
 | 1 | Inventory | Trial or existing customer, project root, pipeline id, collector host, Micro endpoint, vendor, target app and platform recorded, and the existing analytics question answered when another analytics tool was found | `references/inventory.md` |
 | 1b | Demo app | Only when Stage 1 found no app: the demo shop runs locally | `references/demo-app.md` |
-| 2 | Design | A JSON Schema per entity and event in the progress file | `references/design.md` |
+| 2 | Design | A JSON Schema per entity and event in the progress file | The `tracking-design` skill, then `references/design.md` |
 | 3 | Create in Console | Every schema, the source app, the plan and its specs created, ids recorded. Trial: Promote done | `references/console-setup.md` |
-| 4 | Instrument | Tracker initialised, Snowtype code generated and wired, app builds | `references/instrumentation.md` |
+| 4 | Instrument | Tracker initialised, Snowtype code generated and wired, app builds | The `implementation-guidance` skill, then `references/instrumentation.md` |
 | 5 | Verify | Every spec seen in Micro as a good event, no bad events for the app | `references/verify.md` |
 | 6 | Destination | `list_destinations` shows an active destination, Promote done, tracker on the pipeline collector, one round of events sent | `references/destination.md` |
 | 7 | Query | Generated view in the warehouse, three questions answered, one insight stated | `references/query.md` |
@@ -58,7 +58,7 @@ Only when Stage 1 found no app. Follow `references/demo-app.md`. The result of t
 
 ## Stage 2: Design
 
-Follow `references/design.md`. The result of this step is a JSON Schema per entity and event, and the entities each event carries, written into the progress file.
+Load the `tracking-design` skill, then follow `references/design.md`, which says how the onboarding uses it. The result of this step is a JSON Schema per entity and event, and the entities each event carries, written into the progress file.
 
 ## Stage 3: Create in Console
 
@@ -66,7 +66,7 @@ Follow `references/console-setup.md`. The result of this step is every schema, t
 
 ## Stage 4: Instrument
 
-Follow `references/instrumentation.md`. The result of this step is the implementation decided, Snowtype or direct tracker calls, and the tracking code integrated into the application, which builds and runs.
+Load the `implementation-guidance` skill, then follow `references/instrumentation.md`, which says how the onboarding uses it. The result of this step is the implementation decided, Snowtype or direct tracker calls, and the tracking code integrated into the application, which builds and runs.
 
 ## Stage 5: Verify
 
@@ -94,14 +94,14 @@ After the story, keep the rest short: the decisions the user may want to change,
 
 ## Other skills
 
-The onboarding hands over to these skills, and names them when the user asks what the agent can do with Snowplow. Each one starts from a request in the user's own words, so give the user an example request, not the skill name alone.
+The onboarding loads two of these skills in every run, `tracking-design` in Stages 1 and 2 and `implementation-guidance` in Stage 4, and stays in charge of the run while it uses them. It hands over to the others, and names them all when the user asks what the agent can do with Snowplow. Each one starts from a request in the user's own words, so give the user an example request, not the skill name alone.
 
 | Skill | Use it for | Where the onboarding hands over |
 |---|---|---|
 | `existing-analytics` | Sending the events another analytics tool already tracks to Snowplow, without retagging | Stage 1, when the app already tracks with another tool and the user chooses to reuse those events |
 | `create-data-spec` | Turning a product spec, PRD or business goals into a data spec: KPIs, events, entities and identity | Stage 2, when the user wants the measurement agreed before any schema is designed |
-| `tracking-design` | Designing and versioning schemas, entities, event specifications and tracking plans, including reusing Iglu Central schemas and designing from an existing data spec | Stages 2 and 3, for anything beyond the first design, and when the tracking definitions are managed as code |
-| `implementation-guidance` | Writing tracker code or generating it with Snowtype, including server-side trackers and an app with no tracker yet, then testing it with a Micro in Console | Stage 4, for more events, another platform or a server-side tracker |
+| `tracking-design` | Designing and versioning schemas, entities, event specifications and tracking plans, including reusing Iglu Central schemas and designing from an existing data spec | Loaded in every run: Stage 1 to decide how the tracking definitions are managed, Stage 2 for the design rules. Hands over for anything beyond the first design |
+| `implementation-guidance` | Writing tracker code or generating it with Snowtype, including server-side trackers and an app with no tracker yet, then testing it with a Micro in Console | Loaded in every run: Stage 4, for the tracker and Snowtype rules. Hands over for more events, another platform or a server-side tracker |
 | `local-micro` | Running Micro on the user's machine with Docker, to test schemas that are not published yet | Stage 5, when the organization has no Micro in Console |
 | `troubleshooting` | Finding why events fail or go missing, including diagnosing a failed event the user pastes | Stage 5, when bad events remain after one round of fixes, and any time later |
 | `recover-failed-events` | Moving failed events that are already in the warehouse back into the events table | After Stage 6, when failed events were loaded and the user wants them back |

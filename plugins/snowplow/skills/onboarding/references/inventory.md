@@ -10,7 +10,7 @@ The output of this stage is one row in the progress file with these fields:
 - Target app: platform, framework, boot file, run command, and the app ID and collector when a tracker is already configured, blank otherwise.
 - Existing Console objects to reuse: a source app for the target app, a tracking plan for it, a destination, each when present.
 - Existing analytics: the other analytics tool the target app already sends events to, and what the user chose to do about it, blank when there is none.
-- Tracking definitions: managed from Console or as code, decided as the tracking-design skill describes, before Stage 3 creates anything.
+- Tracking definitions: managed from Console or as code.
 
 Customer. `get_organization`: `Organization type: trial` means trial, any other type means existing.
 
@@ -23,6 +23,8 @@ Target app, the thing the tracking goes into. Look at the directory: the languag
 - An app in the directory: instrument it. Record the platform, the framework, the file where it boots and the run command. Any platform with a Snowplow tracker works, the platform table in `references/instrumentation.md` has the per-platform pieces. The app ID is chosen in Stage 3.
 - No app in the directory: say in one line that Stage 1b builds a demo shop, which fills in the app fields. A user who asks for tracking with no code in front of them expects something to click on, not a shell command.
 - A tracker or Snowtype config already present: keep it, record the app ID and the collector it uses, which may differ from the pipeline's, and skip the install parts of Stage 4.
+
+Tracking definitions. Load the `tracking-design` skill and decide as its Two Ways to Manage Tracking section describes, before Stage 3 creates anything. Use only that section here: the rest of the skill is for Stage 2.
 
 Existing analytics. While scanning the target app, also look for another analytics tool it already sends events to: Segment, RudderStack, Google Analytics 4 or Google Tag Manager, Amplitude, Adobe, or PostHog. Phase 1 of the `existing-analytics` skill lists the packages, calls and script hosts to search for. When one is found, stop and ask the user before Stage 2, naming the tool and the file it was found in:
 

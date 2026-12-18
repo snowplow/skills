@@ -1,5 +1,19 @@
 # Stage 4 Instrument
 
+## Use the implementation-guidance skill
+
+Load the `implementation-guidance` skill before writing any tracking code. The code follows its rules: look up each event specification and its schema properties before writing a call, take tracker install and initialisation from the tracker documentation and not from memory, and its Snowtype sections and notes.
+
+The onboarding stays in charge of the run, so three parts of that skill change here:
+
+- Do not ask its questions. The platform, the framework and the events come from Stages 1 to 3, the app ID from Stage 3, and no out-of-the-box events are turned on unless the user asked for them.
+- Follow only its Stage 1, Instrument. Its later stages are this skill's Stages 3, 5 and 6.
+- For credentials and the Snowtype configuration, follow this file, which covers the trial case.
+
+Where that skill and this file differ, this file wins.
+
+## Implementation
+
 Decide first how the tracking is implemented, and record it in the progress file:
 
 - Snowtype, when the platform's tracker is in the table below. It generates typed functions from the event specs, and the events they send carry the `event_specification` entity that lets Micro and the pipeline validate against the spec.
@@ -65,7 +79,7 @@ Node.js 24.15 or newer. Write `snowtype.config.json` at the app root with this c
 }
 ```
 
-When the tracking definitions are managed as code, Snowtype generates from the local tracking plans instead, as the implementation-guidance skill describes.
+When the tracking definitions are managed as code, Snowtype generates from the local tracking plans instead, as the `implementation-guidance` skill describes.
 
 Then run `npx --yes @snowplow/snowtype@latest generate`. If it stops with "Required API key credentials not detected" although `snowplow-cli status` passed with `auth=api-key`, the key is in the global Snowplow CLI configuration, which Snowtype does not read: run `snowplow-cli login`, which Snowtype shares.
 
