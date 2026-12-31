@@ -1,0 +1,32 @@
+apiVersion: v1
+resourceType: data-structure
+meta:
+  hidden: false
+  schemaType: entity
+  customData: {}
+data:
+  $schema: http://iglucentral.com/schemas/com.snowplowanalytics.self-desc/schema/jsonschema/1-0-0#
+  self:
+    vendor: "{{VENDOR}}"
+    name: mcp_connection
+    format: jsonschema
+    version: 1-0-0
+  type: object
+  description: The connection the call arrived on, opened when the client completed the handshake
+  properties:
+    id:
+      type: string
+      description: The session id the server issued and the client sends back on every request
+    protocol_version:
+      type: string
+      description: The MCP revision negotiated for this connection
+      maxLength: 16
+    capabilities:
+      type: array
+      description: The capabilities the client declared, such as sampling or elicitation
+      items:
+        type: string
+      maxItems: 10
+  required:
+    - id
+  additionalProperties: false

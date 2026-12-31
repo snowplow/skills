@@ -1,6 +1,6 @@
 ---
 name: tracking-design
-description: "Design event tracking schemas, entities, and event specifications following Snowplow conventions. Use when the user wants to track new events or user actions, decide what to capture for a user action in their product, create or version schemas, name events and event specifications, or design their tracking plan, including the business questions the tracking must answer. Use this skill whenever a user mentions schemas, event design, or instrumentation planning, even if they don't explicitly say \"tracking plan.\" Not for writing tracker code: use implementation-guidance instead. Triggers: schema design, tracking plan, event spec, what should my tracking answer, business questions, tracking criteria, Iglu, entities, data product, what should I track, design tracking for, event naming, schema version bump, SchemaVer."
+description: "Design event tracking schemas, entities, and event specifications following Snowplow conventions. Use when the user wants to track new events or user actions, decide what to capture for a user action in their product, create or version schemas, name events and event specifications, or design their tracking plan, including the business questions the tracking must answer. Use this skill whenever a user mentions schemas, event design, or instrumentation planning, even if they don't explicitly say \"tracking plan.\" Not for writing tracker code: use implementation-guidance instead. To track the user's own MCP server, this skill loads mcp-server-tracking for an example design. Triggers: schema design, tracking plan, event spec, what should my tracking answer, business questions, tracking criteria, Iglu, entities, data product, what should I track, design tracking for, event naming, schema version bump, SchemaVer."
 compatibility: Requires Node.js for the mcp-remote connector and OAuth-based access to Snowplow Console.
 ---
 
@@ -30,6 +30,7 @@ It is important you never create schemas or event specifications without explici
 - If the user references a Console data-structure URL (`/data-structures/<hash>`), resolve it with get_data_structure_by_hash to identify which schema they mean.
 - Search Iglu Central for relevant public schemas for common use cases
 - Decide whether the definitions are managed from Console or as code (see **Two Ways to Manage Tracking** below) before you create anything
+- If the user is tracking the usage of their own MCP server, load the mcp-server-tracking skill: it has an example design to adapt, and this workflow creates the definitions from it
 
 ### Phase 2: Intent Gathering
 
@@ -113,6 +114,8 @@ Criteria that need data from outside this plan
 - Group values that analysis needs grouped, such as several client or device names that are the same product, as a criterion, not as a field the tracker sends. New values keep appearing, so write the grouping as a rule that also says what happens to a value it does not match, and do not ask the user for a complete list of values.
 - A criterion that needs data from another tracking plan, from the user's own systems or from no tracked event at all goes in the second section. Never promise an answer for it: the view generated from this plan cannot answer it alone.
 - The description holds at most 4096 characters. When the criteria do not fit, first make each one shorter. If they still do not fit, keep them in this order and drop from the end: the ones the user stated, the others that add the most value, the inferred ones, the ones that need data from outside the plan.
+
+For a worked set of criteria from one use case, see `references/criteria.md` in the mcp-server-tracking skill.
 
 ## Two Ways to Manage Tracking
 
