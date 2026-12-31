@@ -145,13 +145,7 @@ The reason is that tool arguments and results routinely carry customer data, cre
 
 ## Sessions
 
-The `mcp_connection` id is what groups calls into a session. How reliable it is depends on the protocol revision the client uses.
-
-### Revisions with a handshake
-
-On revisions that open with an `initialize` handshake, the server issues a session id on the handshake response, and the client sends it back on every later request in the `Mcp-Session-Id` header. That is part of the protocol, so every client that follows it keeps the same id for the whole connection.
-
-The server can also encode in that session id what the client announced during the handshake (its name, version, declared revision and capabilities). Every later request then carries the client identity with it, so the server can attach `mcp_client` and `mcp_connection` to each tool call without keeping any state of its own.
+The `mcp_connection` id is what groups calls into a session. How it is set depends on the protocol revision the client uses. The design starts from the stateless revision 2026-07-28, the current one.
 
 ### Revision 2026-07-28
 
@@ -159,7 +153,11 @@ Revision 2026-07-28 is stateless: there is no handshake and no session header. E
 
 To still group calls, the server offers every tool an extra optional `session_id` argument, and appends a `session_id: <id>` line to every result, including failed ones. The model running in the client is expected to read that line and pass the same id back on its next call. The server strips the argument before the tool runs, so no tool ever sees it. If a tool already takes an argument with that name, the tracking argument needs another name, so the tool keeps its own input. The id is bound to the caller (it includes a short digest of the requester), so an id sent by a different caller is not accepted.
 
-When a call arrives without a valid id, the server mints a new one. That is why sessions on this revision are not fully reliable: they depend on the model passing the id back every time. If it forgets once, the work is split into two sessions; if it never does, every call becomes a session of its own. On this revision, session counts can be too high, and calls per session and sequences too short. Read them separately from sessions on handshake revisions.
+When a call arrives without a valid id, the server mints a new one. That is why sessions on this revision are not fully reliable: they depend on the model passing the id back every time. If it forgets once, the work is split into two sessions; if it never does, every call becomes a session of its own. On this revision, session counts can be too high, and calls per session and sequences too short.
+
+### Earlier revisions, with a handshake
+
+If the server also serves the earlier revisions that open with an `initialize` handshake, as the official TypeScript SDK does on the same endpoint, the session id comes from the protocol instead: the server issues it on the handshake response and the client sends it back on every request in the `Mcp-Session-Id` header. The server can encode in it what the client announced during the handshake (its name, version, declared revision and capabilities), and fill `mcp_client` and `mcp_connection` from it on each tool call without keeping any state. These sessions are reliable, so read them separately from sessions on 2026-07-28.
 
 ## Where the design stops
 
