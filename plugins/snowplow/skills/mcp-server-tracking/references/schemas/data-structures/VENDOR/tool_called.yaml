@@ -1,0 +1,40 @@
+apiVersion: v1
+resourceType: data-structure
+meta:
+  hidden: false
+  schemaType: event
+  customData: {}
+data:
+  $schema: http://iglucentral.com/schemas/com.snowplowanalytics.self-desc/schema/jsonschema/1-0-0#
+  self:
+    vendor: "{{VENDOR}}"
+    name: tool_called
+    format: jsonschema
+    version: 1-0-0
+  type: object
+  description: A tool invocation that ran on the MCP server
+  properties:
+    surface:
+      type: string
+      description: The surface the call came through
+      enum:
+        - mcp
+    outcome:
+      type: string
+      description: How the call ended for the caller who made it
+      enum:
+        - succeeded
+        - denied
+        - failed
+        - cancelled
+        - invalid_arguments
+    duration_ms:
+      type: integer
+      description: How long the caller waited for the tool to return, in milliseconds
+      minimum: 0
+      maximum: 600000
+  required:
+    - surface
+    - outcome
+    - duration_ms
+  additionalProperties: false
