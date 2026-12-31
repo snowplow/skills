@@ -49,7 +49,7 @@ Every session with at least one tool call, rolled up from the tool calls. Calls 
 - `tool_sequence`: the tools called, in order, separated by ` > `;
 - `has_accepted_write`: true when at least one call to a write tool succeeded;
 - `last_call_outcome`: the outcome of the call that ended last, the one `last_call_at` describes;
-- `ct_failed_calls`: every call that did not succeed, split into `ct_server_failed_calls`, `ct_denied_calls` and `ct_invalid_argument_calls`.
+- `ct_failed_calls`: every call that did not succeed, cancelled calls included; `ct_server_failed_calls`, `ct_denied_calls` and `ct_invalid_argument_calls` count three of its outcomes apart.
 
 A session is only as reliable as the session id behind it. `references/tracking-design.md` explains when a client splits one piece of work into several sessions.
 
