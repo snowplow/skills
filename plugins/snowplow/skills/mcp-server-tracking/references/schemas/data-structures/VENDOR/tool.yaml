@@ -17,7 +17,7 @@ data:
     name:
       type: string
       description: The tool name as advertised to clients
-      maxLength: 64
+      maxLength: 128
     operation:
       type: string
       description: Whether the tool reads state or changes it
