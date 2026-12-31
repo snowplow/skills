@@ -14,9 +14,11 @@ Design:
 
 Naming: snake_case schema names and properties, no parent prefix inside an entity (`id`, not `product_id`).
 
+Criteria, without asking: take the ones the user stated, infer the ones their words imply (a user who wants to know "where people drop off" implies a criterion for each step reached), and deduce more from the action and from what the code shows the tracking can answer, as many as add value. Define what counts as doing the action and what the questions in Stage 7 measure, for example "Reached checkout: a session with at least one checkout_completed event. Data: checkout_completed, client session." Follow the format in the tracking-design skill's Criteria section.
+
 ## Output
 
-One JSON Schema per entity and event, written into the progress file under a `Design` heading, each introduced by its type, vendor, name and version, followed by the list of entities each event carries and whether the event cannot happen without one. Say in one line what was chosen and why, and continue. A wrong guess is cheap: specs and plans are editable, a schema change is a new version, and nothing has reached a warehouse yet.
+One JSON Schema per entity and event, written into the progress file under a `Design` heading, each introduced by its type, vendor, name and version, followed by the list of entities each event carries and whether the event cannot happen without one, then the criteria under a `Criteria` heading. Say in one line what was chosen and why, and continue. A wrong guess is cheap: specs and plans are editable, a schema change is a new version, and nothing has reached a warehouse yet.
 
 Entity, `com.acme/product` version `1-0-0`:
 
