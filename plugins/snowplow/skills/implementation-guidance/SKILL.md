@@ -77,6 +77,8 @@ Before going live:
 
 **Important:** Do not update the collector URL to production until schemas are confirmed in PROD. Events will fail validation if the schema is only in DEV.
 
+Once the tracker sends to PROD, check with `list_destinations` whether the pipeline loads into a warehouse or lake. If it does, offer to generate the data model and semantic model of the tracking plan with the data-modeling skill, to check that the events answer the plan's criteria.
+
 ---
 
 ## Snowtype and Snowplow CLI
@@ -173,6 +175,7 @@ Always fetch the docs rather than generating tracker code from memory.
 - `list_schemas` — check schema deployment status (`[DEV]` / `[PROD]`)
 - `list_source_apps` — check for a source app matching the platform
 - `list_pipelines` — find DEV/PROD collector endpoints
+- `list_destinations` — whether the pipeline loads into a warehouse or lake, before offering the data model
 - `list_micros` — show available Micro instances and endpoints for testing
 - `list_micro_events` — events a Micro received, good or bad, filtered by app ID or event name
 - `get_micro_event` — one Micro event with every column
