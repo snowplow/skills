@@ -18,7 +18,8 @@ final as (
         listagg(tool_name, ' > ') within group (order by call_position) as tool_sequence,
         boolor_agg(tool_operation = 'write' and outcome = 'succeeded') as has_accepted_write,
         max_by(outcome, derived_tstamp) as last_call_outcome,
-        count_if(outcome = 'failed') as ct_failed_calls,
+        count_if(outcome <> 'succeeded') as ct_failed_calls,
+        count_if(outcome = 'failed') as ct_server_failed_calls,
         count_if(outcome = 'denied') as ct_denied_calls,
         count_if(outcome = 'invalid_arguments') as ct_invalid_argument_calls
     from tool_calls
